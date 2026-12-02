@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ch1 · Introduction to Recommender Systems</title>
+<style>:root{
+  --bg:#f7f5f2; --surface:#ffffff; --surface2:#f1eee9; --ink:#1f1d1a; --muted:#5f5a53; --line:#e3ded6;
+  --accent:#c9471a; --accent-soft:#fbe9e1; --blue:#1f5fa8; --blue-soft:#e6eef8; --green:#21794f; --green-soft:#e2f2ea;
+  --amber:#9a5a0f; --amber-soft:#fbf0de; --purple:#5a43a6; --purple-soft:#ece8f8; --red:#b42318; --red-soft:#fde8e6;
+  --code-bg:#1e1f24; --code-ink:#e8e6e3; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05);
+  --radius:14px; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141312; --surface:#1d1c1a; --surface2:#262421; --ink:#eeebe6; --muted:#a8a29a; --line:#35322e;
+  --accent:#f07a4a; --accent-soft:#3a2219; --blue:#7fb0ec; --blue-soft:#1a2738; --green:#6fcf9f; --green-soft:#173027;
+  --amber:#e8b062; --amber-soft:#33281a; --purple:#b3a3f0; --purple-soft:#26213a; --red:#f2877d; --red-soft:#3a1d1a;
+  --code-bg:#0f0f11; --shadow:0 1px 2px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{
+  --bg:#141312; --surface:#1d1c1a; --surface2:#262421; --ink:#eeebe6; --muted:#a8a29a; --line:#35322e;
+  --accent:#f07a4a; --accent-soft:#3a2219; --blue:#7fb0ec; --blue-soft:#1a2738; --green:#6fcf9f; --green-soft:#173027;
+  --amber:#e8b062; --amber-soft:#33281a; --purple:#b3a3f0; --purple-soft:#26213a; --red:#f2877d; --red-soft:#3a1d1a;
+  --code-bg:#0f0f11; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface2);padding:.1em .35em;border-radius:5px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+h2{font-size:1.65rem;letter-spacing:-.01em}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 20px}
+.brand{font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap}
+.chapnav{display:flex;gap:6px;overflow-x:auto;flex:1}
+.chapnav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.9rem;white-space:nowrap;border:1px solid transparent}
+.chapnav a.on{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);font-weight:600}
+.iconbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.progress{height:3px;background:var(--accent);width:0;transition:width .1s}
+.hero{max-width:1240px;margin:0 auto;padding:48px 20px 24px}
+.hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+.hero h1{font-size:clamp(1.9rem,4vw,2.8rem);letter-spacing:-.02em;margin:.2em 0 .35em}
+.hero p.lead{font-size:1.12rem;color:var(--muted);max-width:760px}
+.objectives{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.93rem}
+.objectives b{display:block;color:var(--accent);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;padding:0 20px 80px}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:.9rem}
+.toc h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.toc a{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+.toc a.active{color:var(--ink);background:var(--surface);border-left-color:var(--accent)}
+.toc a .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.toc a.done .dot{background:var(--green);border-color:var(--green)}
+section.chap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:24px;box-shadow:var(--shadow)}
+section.chap > .sec-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.secnum{color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.donebtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.donebtn.on{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h4{margin-bottom:.3em}
+.card p:last-child{margin-bottom:0}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout.green{border-color:var(--green);background:var(--green-soft)}
+.callout.blue{border-color:var(--blue);background:var(--blue-soft)}
+.callout.amber{border-color:var(--amber);background:var(--amber-soft)}
+.callout b:first-child{display:block;margin-bottom:2px}
+.analogy{display:flex;gap:12px;background:var(--purple-soft);border-radius:12px;padding:14px 16px;margin:16px 0}
+.analogy .ico{font-size:1.5rem;line-height:1}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.tag.blue{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.tag.green{background:var(--green-soft);color:var(--green);border-color:transparent}
+.tag.amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.purple{background:var(--purple-soft);color:var(--purple);border-color:transparent}
+.widget{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:18px;margin:18px 0;background:var(--bg)}
+.widget > .wtitle{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px}
+.widget > .wtitle::before{content:"▶ TRY IT";font-size:.7rem;letter-spacing:.08em;background:var(--accent);color:#fff;padding:2px 8px;border-radius:999px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:.92rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{font-family:var(--mono);font-size:.85rem;width:100%}
+label{font-size:.9rem}
+input[type=range]{accent-color:var(--accent);width:100%}
+.tablewrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface2);font-weight:600;white-space:nowrap}
+td.bad,span.bad{background:var(--red-soft);color:var(--red)}
+td.good{background:var(--green-soft);color:var(--green)}
+td.warn{background:var(--amber-soft);color:var(--amber)}
+tr.hl td{background:var(--accent-soft)}
+td[contenteditable]{outline:none;cursor:text}
+td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow:auto;font:13px/1.55 var(--mono);position:relative;margin:10px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .copy{position:absolute;top:8px;right:8px;font-size:.72rem;background:#ffffff1a;color:#ddd;border:1px solid #ffffff30;border-radius:6px;padding:2px 8px;cursor:pointer}
+.c-k{color:#f4a261}.c-s{color:#9ad59a}.c-c{color:#8b8f98;font-style:italic}.c-n{color:#82b8ff}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--muted);padding:9px 14px;cursor:pointer;font:inherit;font-size:.93rem;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tabpanel{display:none}.tabpanel.on{display:block}
+details.reveal{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+details.reveal summary{cursor:pointer;font-weight:600}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.links a{display:block;text-decoration:none;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .15s,transform .15s}
+.links a:hover{border-color:var(--accent);transform:translateY(-1px)}
+.links a b{display:block;color:var(--accent);font-size:.95rem}
+.links a span{font-size:.84rem;color:var(--muted)}
+.quiz .q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.quiz .q p{font-weight:600;margin-bottom:8px}
+.quiz .opts{display:grid;gap:6px}
+.quiz .opts button{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.93rem}
+.quiz .opts button.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.quiz .opts button.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.quiz .why{display:none;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.quiz .q.answered .why{display:block}
+.score{font-weight:700;color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0}
+.flow .step{flex:1 1 130px;background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .15s;position:relative}
+.flow .step small{display:block;color:var(--muted);font-size:.8rem}
+.flow .step.on{border-color:var(--accent);background:var(--accent-soft)}
+.flow .arrow{align-self:center;color:var(--muted)}
+.feedback{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:.92rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--green-soft);color:var(--green)}
+.feedback.no{background:var(--red-soft);color:var(--red)}
+.feedback.info{background:var(--blue-soft);color:var(--blue)}
+.meter{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter > div{height:100%;background:var(--green);transition:width .3s}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .v{font-size:1.5rem;font-weight:700}
+.kpi .l{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sorter{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.bucket{min-height:110px;border:2px dashed var(--line);border-radius:10px;padding:8px}
+.bucket h5{margin:0 0 6px;font-size:.85rem}
+.bucket.over{border-color:var(--accent);background:var(--accent-soft)}
+.chip{display:inline-block;margin:3px;padding:5px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;cursor:grab;user-select:none}
+.chip.sel{outline:2px solid var(--accent)}
+.chip.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.chip.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.pool{min-height:50px;padding:8px;border-radius:10px;background:var(--surface2);margin-bottom:10px}
+.small{font-size:.86rem;color:var(--muted)}
+.foot{max-width:1240px;margin:0 auto;padding:20px;color:var(--muted);font-size:.85rem;text-align:center}
+svg text{font-family:inherit}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+  section.chap{padding:18px}
+  .hero{padding:28px 16px 16px}
+  .layout{padding:0 16px 60px}
+  .topbar-inner{padding:8px 16px}
+}
+@media print{.topbar,.toc,.widget,.donebtn{display:none}.layout{display:block}}
+@media (max-width:700px){#doneCount{display:none}.brand{display:none}}
+
+.chapnav a.soon{opacity:.45;cursor:default}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.purple{background:var(--purple-soft);color:var(--purple);border-color:transparent}
+table.mx td,table.mx th{text-align:center;padding:6px 8px;border:1px solid var(--line)}
+td.mxc{cursor:pointer;background:var(--surface2);color:var(--muted);min-width:70px}
+td.mxc.on{background:var(--green-soft);color:var(--green);font-weight:700}
+td.mxc:hover{outline:2px solid var(--accent)}
+.prlist .chip{cursor:pointer}
+input[type=range]{accent-color:var(--accent)}
+</style></head>
+<body data-chapter="1">
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="#top">Recommender Systems</a><nav class="chapnav"><a href="Chapter1_Introduction.html" class="on">Ch 1 · Introduction</a><a class="soon">Ch 2 · Content-Based</a><a class="soon">Ch 3 · Memory-Based CF</a><a class="soon">Ch 4 · Model-Based CF</a><a class="soon">Ch 5 · Hybrid &amp; Production</a></nav><span class="small" id="doneCount"></span><button class="iconbtn" id="themeBtn">☾ Dark</button></div><div class="progress" id="progress"></div></div>
+<header class="hero" id="top">
+  <div class="kicker">Chapter 1 · Interactive study guide</div>
+  <h1>Introduction to Recommender Systems</h1>
+  <p class="lead">Why every platform you use recommends things to you, what data it needs, the four families of recommenders, how we measure whether a list is good — and why recommenders shape what people want. Read, click, sort and test yourself.</p>
+  <div class="objectives">
+    <div><b>You will be able to</b>Explain what a recommender system is and how it differs from personalization</div>
+    <div><b>You will be able to</b>Read a user–item matrix and tell explicit from implicit feedback</div>
+    <div><b>You will be able to</b>Recognise popularity, content-based, collaborative and hybrid recommenders</div>
+    <div><b>You will be able to</b>Compute Precision@K and Recall@K and name beyond-accuracy goals</div>
+  </div>
+</header>
+<div class="layout">
+<aside class="toc"><h4>In this chapter</h4><nav id="tocList"></nav></aside>
+<main>
+
+<!-- 1 -->
+<section class="chap" id="overload" data-title="Information overload">
+  <div class="sec-head"><div><div class="secnum">Section 1</div><h2>Too many choices: information overload</h2></div></div>
+  <p>Spotify offers more than 100 million tracks, and on YouTube more than 500 hours of video are uploaded every minute. Nobody can look at everything. When there are too many options, choosing gets <b>harder</b>, not easier — psychologists call this <b>choice overload</b>.</p>
+  <p>A <b>recommender system</b> solves this by <b>filtering</b> the catalog and <b>ranking</b> what is left — for one user, at one moment.</p>
+  <div class="widget"><div class="wtitle">How long would it take to look at everything?</div>
+    <div class="grid2">
+      <div>
+        <label class="small">Catalog size: <b id="ovN">10,000</b> items</label>
+        <input type="range" id="ovSize" min="2" max="8" step="0.1" value="4" style="width:100%">
+        <label class="small">Seconds you need to judge one item: <b id="ovS">10</b> s</label>
+        <input type="range" id="ovSec" min="1" max="60" value="10" style="width:100%">
+      </div>
+      <div class="kpis" style="margin:0">
+        <div class="kpi"><div class="v" id="ovTime">–</div><div class="l">to look at everything</div></div>
+        <div class="kpi"><div class="v" id="ovTop">100 s</div><div class="l">to look at a top-10 list</div></div>
+      </div>
+    </div>
+    <p class="small" id="ovNote" style="margin-top:8px"></p>
+  </div>
+  <div class="callout"><b>One-line summary of the course</b><br>A recommender turns <i>millions of options</i> into <i>a handful of relevant choices</i> — and the rest of the course is about how to choose those few well.</div>
+</section>
+
+<!-- 2 -->
+<section class="chap" id="what" data-title="What is a recommender?">
+  <div class="sec-head"><div><div class="secnum">Section 2</div><h2>What is a recommender system?</h2></div></div>
+  <p>A recommender system <b>predicts how much a user will like each item</b> and shows the best ones first. Every recommender, from a 1990s e-mail filter to TikTok, follows the same three steps:</p>
+  <div class="flow" id="whatFlow">
+    <div class="step on" data-i="0"><b>1 · Score</b><small>predict score(user, item) for every candidate</small></div><div class="arrow">→</div>
+    <div class="step" data-i="1"><b>2 · Rank</b><small>sort the items by score</small></div><div class="arrow">→</div>
+    <div class="step" data-i="2"><b>3 · Select</b><small>remove what was already seen, keep the top-N</small></div>
+  </div>
+  <div class="card" id="whatOut"></div>
+  <h3 style="margin-top:20px">Recommender system or personalization?</h3>
+  <p><b>Personalization</b> means tailoring a digital experience to one user. <b>Recommender systems</b> are one part of it: they choose <i>which items</i> you see from a catalog. Other personalization changes <i>how</i> things look — your language, dark mode, a personalised poster for the same film.</p>
+  <div class="widget"><div class="wtitle">Sort the examples</div><div id="sortPers"></div></div>
+</section>
+
+<!-- 3 -->
+<section class="chap" id="everywhere" data-title="Recommenders everywhere">
+  <div class="sec-head"><div><div class="secnum">Section 3</div><h2>Recommenders are everywhere</h2></div></div>
+  <p>Open any big platform and most of what you see was selected and ordered by a recommender. Netflix reported that more than 80 % of the hours streamed come from recommendations (Gomez-Uribe &amp; Hunt, 2015).</p>
+  <div class="tabs" data-group="plat"><button class="on" data-tab="nf">Netflix</button><button data-tab="yt">YouTube</button><button data-tab="sp">Spotify</button><button data-tab="am">Amazon</button><button data-tab="tt">TikTok</button></div>
+  <div class="tabpanel on" data-group="plat" data-tab="nf"><div class="grid2"><div class="card"><h4>Recommends</h4><p>Rows of movies and series, the order of the rows, even the artwork.</p></div><div class="card"><h4>Signals it says it uses</h4><p>What you watch and how long, the time of day, your devices and languages, plus title information such as genre and cast. Recent viewing counts more than old viewing.</p></div></div></div>
+  <div class="tabpanel" data-group="plat" data-tab="yt"><div class="grid2"><div class="card"><h4>Recommends</h4><p>The home feed and the “Up next” panel.</p></div><div class="card"><h4>Signals it says it uses</h4><p>Watch history, search history, subscriptions, likes and “not interested”, satisfaction surveys. For “Up next”, the video you are watching is the main signal.</p></div></div></div>
+  <div class="tabpanel" data-group="plat" data-tab="sp"><div class="grid2"><div class="card"><h4>Recommends</h4><p>Home, Search results, Discover Weekly, Daily Mixes, Radio.</p></div><div class="card"><h4>Signals</h4><p>Plays, skips, saves and playlist adds, plus editorial curation by music editors — humans and algorithms together.</p></div></div></div>
+  <div class="tabpanel" data-group="plat" data-tab="am"><div class="grid2"><div class="card"><h4>Recommends</h4><p>“Customers who bought this item also bought…”, the home page, e-mails.</p></div><div class="card"><h4>Signals</h4><p>Views, carts, purchases, ratings. Item-to-item collaborative filtering made this famous (Linden, Smith &amp; York, 2003).</p></div></div></div>
+  <div class="tabpanel" data-group="plat" data-tab="tt"><div class="grid2"><div class="card"><h4>Recommends</h4><p>The For You feed — one video at a time.</p></div><div class="card"><h4>Signals it says it uses</h4><p>Likes, shares, follows, comments, watch time, “not interested”. New users who pick no interests start with a feed of popular videos.</p></div></div></div>
+  <h3 style="margin-top:18px">A short history</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Year</th><th>Milestone</th><th>Idea</th></tr>
+    <tr><td>1992</td><td>Tapestry (Xerox PARC)</td><td>coins “collaborative filtering” — people annotate e-mails for each other</td></tr>
+    <tr><td>1994</td><td>GroupLens</td><td>automatic CF for Usenet news; the same lab later built MovieLens</td></tr>
+    <tr><td>2003</td><td>Amazon</td><td>item-to-item CF at web scale</td></tr>
+    <tr><td>2006–09</td><td>Netflix Prize</td><td>$1M contest; matrix factorization becomes the standard</td></tr>
+    <tr><td>2016</td><td>Deep learning</td><td>neural networks for candidate generation and ranking (YouTube)</td></tr>
+    <tr><td>2023+</td><td>LLMs</td><td>conversational, natural-language and explainable recommenders</td></tr>
+  </table></div>
+</section>
+
+<!-- 4 -->
+<section class="chap" id="matrix" data-title="The user–item matrix">
+  <div class="sec-head"><div><div class="secnum">Section 4</div><h2>The data: the user–item matrix</h2></div></div>
+  <p>Every recommender starts from the same picture: <b>rows = users</b>, <b>columns = items</b>, <b>cells = interactions</b> (a rating, a click, a play). Most cells are empty — each user touches only a tiny part of the catalog. The job of the recommender is to <b>fill in the empty cells with predictions</b>.</p>
+  <div class="widget"><div class="wtitle">Click cells to add or remove ratings</div>
+    <div class="tablewrap"><table id="mx" class="mx"></table></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="mxFilled">–</div><div class="l">filled cells</div></div>
+      <div class="kpi"><div class="v" id="mxDens">–</div><div class="l">density</div></div>
+      <div class="kpi"><div class="v" id="mxSim">–</div><div class="l">users most similar to Emil</div></div>
+    </div>
+    <p class="small">“Similar” = number of movies both liked (Jaccard). Remove ratings until Emil shares nothing with anybody — that is <b>sparsity</b> hurting collaborative filtering.</p>
+  </div>
+  <div class="callout blue"><b>MovieLens, the dataset of this course</b><br>610 users × 9,724 movies = 5.9 million cells, but only 100,836 ratings → <b>98.3 % of the matrix is empty</b>. You will compute this yourself in Lab 1.2.</div>
+</section>
+
+<!-- 5 -->
+<section class="chap" id="feedback" data-title="Explicit vs implicit feedback">
+  <div class="sec-head"><div><div class="secnum">Section 5</div><h2>Explicit vs. implicit feedback</h2></div></div>
+  <div class="grid2">
+    <div class="card"><span class="tag blue">what users say</span><h4>Explicit feedback</h4><p>The user <b>tells</b> you: 5-star ratings, thumbs up/down, “add to my list”. Clear meaning — but few users give it.</p></div>
+    <div class="card"><span class="tag amber">what users do</span><h4>Implicit feedback</h4><p>You <b>infer</b> it from behaviour: clicks, watch time, skips, purchases. Lots of data — but noisy: a click is not a like, and a skip may just mean “not now”.</p></div>
+  </div>
+  <div class="widget"><div class="wtitle">Explicit or implicit?</div><div id="sortFb"></div></div>
+  <div class="callout amber"><b>A trick you will use in Lab 1.2</b><br>Turn explicit ratings into an implicit-style yes/no signal: <code>liked = rating ≥ 4</code>. In MovieLens, 48.2 % of the ratings are “liked”.</div>
+</section>
+
+<!-- 6 -->
+<section class="chap" id="families" data-title="The four families">
+  <div class="sec-head"><div><div class="secnum">Section 6</div><h2>The four families of recommenders</h2></div></div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="card"><span class="tag">baseline</span><h4>Non-personalized (popularity)</h4><p>Everyone sees the most popular items. Works for brand-new users. <i>Lab 1.2</i></p></div>
+    <div class="card"><span class="tag blue">Chapter 2</span><h4>Content-based</h4><p>Recommends items <b>similar to what you liked</b>, using item features (genre, text, tags).</p></div>
+    <div class="card"><span class="tag green">Chapters 3–4</span><h4>Collaborative filtering</h4><p>“<b>People like you</b> also liked…” — uses only the user–item matrix, no item features.</p></div>
+    <div class="card"><span class="tag purple">Chapter 5</span><h4>Hybrid</h4><p><b>Combines</b> several methods: blend scores, switch by situation, or cascade.</p></div>
+  </div>
+  <div class="widget"><div class="wtitle">Same user, four recommenders</div>
+    <p class="small">Eight movies, five users. Choose a user and a method — the list and the explanation change. Click movies in <b>“Liked”</b> to edit the user's history.</p>
+    <div class="btnrow" id="toyUsers"></div>
+    <div class="btnrow" id="toyMethods" style="margin-top:8px"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h4>Liked</h4><div id="toyLiked"></div></div>
+      <div class="card"><h4>Top-3 recommendations</h4><ol id="toyRecs" style="margin:0;padding-left:20px"></ol><p class="small" id="toyWhy" style="margin-top:8px"></p></div>
+    </div>
+  </div>
+  <div class="widget"><div class="wtitle">Which family is it?</div><div id="sortFam"></div></div>
+</section>
+
+<!-- 7 -->
+<section class="chap" id="popularity" data-title="Popularity baseline">
+  <div class="sec-head"><div><div class="secnum">Section 7</div><h2>The simplest recommender: popularity</h2></div></div>
+  <p>Count how often each item was liked; show every user the most-liked items they have not seen. It needs no personal data, it is easy to explain — and it is <b>surprisingly hard to beat</b>. Every new model in this course must be compared with it.</p>
+  <pre><code data-hl="py">liked = ratings[ratings["rating"] >= 4]
+popularity = liked["movieId"].value_counts()      # most liked first
+top10 = popularity.index[:10]</code></pre>
+  <div class="callout green"><b>Result from Lab 1.2 (MovieLens, last 20 % of each user hidden)</b><br>Popularity: Precision@10 = <b>0.061</b>, Recall@10 = <b>0.049</b> · Random: Precision@10 = <b>0.002</b>. Popularity is about 30× better than guessing — yet it gives everybody the same list.</div>
+</section>
+
+<!-- 8 -->
+<section class="chap" id="coldstart" data-title="Cold start & sparsity">
+  <div class="sec-head"><div><div class="secnum">Section 8</div><h2>Two classic problems: cold start and sparsity</h2></div></div>
+  <div class="grid3">
+    <div class="card"><span class="tag blue">new user</span><h4>User cold start</h4><p>No history → collaborative filtering has nothing to compare. <b>Fixes:</b> popularity, onboarding (“pick 3 artists”), context such as country or device.</p></div>
+    <div class="card"><span class="tag amber">new item</span><h4>Item cold start</h4><p>Nobody has rated it → CF cannot recommend it. <b>Fixes:</b> content features (genre, text, audio), show it to a small test group.</p></div>
+    <div class="card"><span class="tag purple">old users too</span><h4>Sparsity</h4><p>Each user rates only a few items → few overlaps between users. <b>Fixes:</b> implicit feedback, item–item CF, matrix factorization (Ch 4).</p></div>
+  </div>
+  <p style="margin-top:14px">Try it: in the toy recommender above choose <b>“New user”</b>. Collaborative filtering and content-based return nothing; popularity still works. Click one movie in “Liked” and watch the other methods wake up.</p>
+</section>
+
+<!-- 9 -->
+<section class="chap" id="eval" data-title="Offline vs online evaluation">
+  <div class="sec-head"><div><div class="secnum">Section 9</div><h2>How do we know a recommender is good?</h2></div></div>
+  <div class="tabs" data-group="ev"><button class="on" data-tab="off">Offline evaluation</button><button data-tab="on">Online evaluation (A/B test)</button></div>
+  <div class="tabpanel on" data-group="ev" data-tab="off">
+    <ol><li>Take historical data (e.g. MovieLens).</li><li><b>Hide</b> part of it — the test set. A fair way: the <b>last</b> 20 % of each user's ratings, so we never predict the past from the future.</li><li>Recommend using only the rest (the training set).</li><li>Count how many hidden items you found → Precision@K, Recall@K.</li></ol>
+    <p><span class="tag green">fast &amp; cheap</span> <span class="tag green">repeatable</span> <span class="tag red">the past is not the future</span></p>
+  </div>
+  <div class="tabpanel" data-group="ev" data-tab="on">
+    <p>Real users are split at random: group A keeps the old model, group B gets the new one. After some days you compare what they <b>do</b>: click-through rate, watch time, purchases, how many come back.</p>
+    <p><span class="tag green">real behaviour</span> <span class="tag red">slow</span> <span class="tag red">costly and risky</span></p>
+  </div>
+  <div class="callout"><b>Rule of thumb</b><br>Offline tests pick the candidates; online tests decide.</div>
+</section>
+
+<!-- 10 -->
+<section class="chap" id="precision" data-title="Precision@K & Recall@K">
+  <div class="sec-head"><div><div class="secnum">Section 10</div><h2>Precision@K and Recall@K</h2></div></div>
+  <div class="grid2">
+    <div class="card"><h4>Precision@K</h4><p>How much of the list is good?<br><code>hits in top-K ÷ K</code></p></div>
+    <div class="card"><h4>Recall@K</h4><p>How much of the good stuff did we find?<br><code>hits in top-K ÷ all relevant items</code></p></div>
+  </div>
+  <div class="widget"><div class="wtitle">Click the movies Anna really liked (hidden test data)</div>
+    <div id="prList" class="prlist"></div>
+    <div class="grid2" style="margin-top:10px">
+      <div><label class="small">K = <b id="prKv">5</b></label><input type="range" id="prK" min="1" max="10" value="5" style="width:100%"></div>
+      <div><label class="small">Relevant movies Anna liked in total: <b id="prRv">6</b></label><input type="range" id="prR" min="1" max="15" value="6" style="width:100%"></div>
+    </div>
+    <div class="kpis"><div class="kpi"><div class="v" id="prP">–</div><div class="l">Precision@K</div></div><div class="kpi"><div class="v" id="prRec">–</div><div class="l">Recall@K</div></div></div>
+    <p class="small" id="prNote"></p>
+  </div>
+  <p class="small">RMSE, MAE, MAP and NDCG follow in Chapters 2–4. In this chapter, two numbers are enough.</p>
+</section>
+
+<!-- 11 -->
+<section class="chap" id="beyond" data-title="Beyond accuracy">
+  <div class="sec-head"><div><div class="secnum">Section 11</div><h2>Beyond accuracy</h2></div></div>
+  <p>A list can be 100 % accurate and still useless — if the user already knew every item on it. Good recommenders also care about:</p>
+  <div class="grid2">
+    <div class="card"><h4>Novelty</h4><p>Is it new to the user — not just the films everyone knows?</p></div>
+    <div class="card"><h4>Diversity</h4><p>Are the items different from each other — not 10 songs by one artist?</p></div>
+    <div class="card"><h4>Serendipity</h4><p>Is it a pleasant surprise — relevant <i>and</i> unexpected?</p></div>
+    <div class="card"><h4>Coverage</h4><p>How much of the catalog is ever recommended to anybody?</p></div>
+  </div>
+  <div class="widget"><div class="wtitle">Compare two top-5 lists for the same user</div>
+    <div class="tabs" data-group="ba"><button class="on" data-tab="a">List A · “safe”</button><button data-tab="b">List B · “explore”</button></div>
+    <div class="tabpanel on" data-group="ba" data-tab="a"><div id="baA"></div></div>
+    <div class="tabpanel" data-group="ba" data-tab="b"><div id="baB"></div></div>
+    <p class="small">Diversity = distinct genres ÷ items. Novelty = 1 − average popularity (popularity = share of users who know the movie).</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="chap" id="loop" data-title="The feedback loop">
+  <div class="sec-head"><div><div class="secnum">Section 12</div><h2>From assistance to influence: the feedback loop</h2></div></div>
+  <p>Users can only click what they are shown. Those clicks become the next training data. So the system learns from data it helped create — and <b>popular items get even more popular</b>.</p>
+  <div class="widget"><div class="wtitle">Simulate a popularity feedback loop</div>
+    <p class="small">10 songs start with almost equal plays. Each round, 100 users see the top-3 and mostly play those. Turn on <b>exploration</b> to show one random song in every list.</p>
+    <div class="btnrow"><button class="btn primary" id="lpStep">▶ 5 rounds</button><button class="btn" id="lpReset">Reset</button><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="lpExp"> exploration</label></div>
+    <div id="lpBars" style="margin-top:12px"></div>
+    <p class="small" id="lpNote"></p>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="chap" id="ethics" data-title="Ethics & regulation">
+  <div class="sec-head"><div><div class="secnum">Section 13</div><h2>Ethical risks and regulation</h2></div></div>
+  <div class="grid3">
+    <div class="card"><span class="tag red">risk</span><h4>Filter bubbles</h4><p>More and more of the same opinions and tastes. <b>Helps:</b> diversity in the ranking, “explore” options.</p></div>
+    <div class="card"><span class="tag red">risk</span><h4>Popularity bias</h4><p>New and niche creators stay invisible. <b>Helps:</b> fair exposure, boosting the long tail.</p></div>
+    <div class="card"><span class="tag red">risk</span><h4>Privacy</h4><p>Watch time and location reveal a lot. <b>Helps:</b> collect only what is needed; GDPR consent.</p></div>
+    <div class="card"><span class="tag red">risk</span><h4>Opacity</h4><p>Users do not know why they see an item. <b>Helps:</b> “Because you watched…” explanations.</p></div>
+    <div class="card"><span class="tag red">risk</span><h4>Manipulation</h4><p>Optimizing only for engagement can push extreme or addictive content. <b>Helps:</b> long-term satisfaction goals, user controls.</p></div>
+    <div class="card"><span class="tag blue">EU law</span><h4>Digital Services Act</h4><p>Online platforms must explain the main parameters of their recommender systems; very large platforms must offer at least one option that is not based on profiling.</p></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="chap" id="trends" data-title="Emerging trends">
+  <div class="sec-head"><div><div class="secnum">Section 14</div><h2>Emerging trends</h2></div></div>
+  <div class="grid3">
+    <div class="card"><h4>LLM-based recommenders</h4><p>“A light sci-fi film for tonight, nothing too long” — understand natural language and explain their choice.</p></div>
+    <div class="card"><h4>Multimodal</h4><p>Text, images, audio and video together, e.g. a poster plus a trailer.</p></div>
+    <div class="card"><h4>Conversational &amp; agentic</h4><p>Ask follow-up questions; agents plan a trip or a shopping basket.</p></div>
+    <div class="card"><h4>Graph-based</h4><p>Users, items and attributes as one network; graph neural networks learn from the links.</p></div>
+    <div class="card"><h4>Beyond media</h4><p>Health, education, jobs, science: which care option, course, candidate or experiment next?</p></div>
+    <div class="card"><h4>Responsible by design</h4><p>Fairness, explainability and privacy from the first line of code.</p></div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="chap" id="lab11" data-title="Lab 1.1: Recommender Detective">
+  <div class="sec-head"><div><div class="secnum">Lab 1.1</div><h2>Lab 1.1: Recommender Detective</h2></div></div>
+  <p><b>Goal:</b> reverse-engineer a real recommender. <b>Scenario:</b> choose ONE platform you use — Netflix, Spotify, YouTube, Amazon or TikTok. Groups of 3–5, about 35 minutes.</p>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>Step</th><th>Use this section</th></tr>
+    <tr><td>1</td><td>3 explicit + 3 implicit signals</td><td><a href="#feedback">Explicit vs implicit</a></td></tr>
+    <tr><td>2</td><td>Paradigm + 2 pieces of evidence</td><td><a href="#families">The four families</a></td></tr>
+    <tr><td>3</td><td>Cold start: what does a fresh profile see?</td><td><a href="#coldstart">Cold start</a></td></tr>
+    <tr><td>4</td><td>Score one list: novelty, diversity, serendipity (0–2)</td><td><a href="#beyond">Beyond accuracy</a></td></tr>
+    <tr><td>5</td><td>One risk + one fix</td><td><a href="#ethics">Ethics</a></td></tr>
+  </table></div>
+  <p>Worksheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter1/labs/lab1.1_recommender_detective" target="_blank" rel="noopener">chapter1/labs/lab1.1_recommender_detective</a></p>
+</section>
+
+<!-- 16 -->
+<section class="chap" id="lab12" data-title="Lab 1.2: First recommender">
+  <div class="sec-head"><div><div class="secnum">Lab 1.2</div><h2>Lab 1.2: Your first recommender in Python</h2></div></div>
+  <p><b>Goal:</b> build a popularity recommender on MovieLens and measure whether it beats random guessing. About 40 minutes, Jupyter or Google Colab.</p>
+  <pre><code data-hl="py"># the heart of the lab — evaluation in a few lines
+popularity = train[train["liked"]].groupby("movieId").size().sort_values(ascending=False)
+
+def recommend_popular(user, k=10):
+    already = seen.get(user, set())
+    return [m for m in popularity.index if m not in already][:k]
+
+hits = len(set(recommend_popular(user)) & relevant[user])
+precision, recall = hits / 10, hits / len(relevant[user])</code></pre>
+  <p>Notebook, results sheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter1/labs/lab1.2_first_recommender" target="_blank" rel="noopener">chapter1/labs/lab1.2_first_recommender</a></p>
+</section>
+
+<!-- 17 -->
+<section class="chap" id="links" data-title="Real-world links">
+  <div class="sec-head"><div><div class="secnum">Section 15</div><h2>Explore real recommenders</h2></div></div>
+  <div class="links">
+    <a href="https://help.netflix.com/en/node/100639" target="_blank" rel="noopener"><b>Netflix</b><span>How Netflix's recommendations system works</span></a>
+    <a href="https://www.youtube.com/howyoutubeworks/recommendations/" target="_blank" rel="noopener"><b>YouTube</b><span>How YouTube recommendations work</span></a>
+    <a href="https://www.spotify.com/uk/safetyandprivacy/understanding-recommendations" target="_blank" rel="noopener"><b>Spotify</b><span>Understanding recommendations on Spotify</span></a>
+    <a href="https://www.tiktok.com/transparency/recommendation-system/" target="_blank" rel="noopener"><b>TikTok</b><span>Introduction to the TikTok recommendation system</span></a>
+    <a href="https://movielens.org/" target="_blank" rel="noopener"><b>MovieLens</b><span>Rate movies and watch a research recommender learn</span></a>
+    <a href="https://grouplens.org/datasets/movielens/" target="_blank" rel="noopener"><b>MovieLens datasets</b><span>The data used in this course</span></a>
+    <a href="https://developers.google.com/machine-learning/recommendation" target="_blank" rel="noopener"><b>Google ML course</b><span>Short course on recommendation systems</span></a>
+    <a href="https://digital-strategy.ec.europa.eu/en/policies/digital-services-act-package" target="_blank" rel="noopener"><b>EU Digital Services Act</b><span>Transparency rules for recommender systems</span></a>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="chap" id="quiz" data-title="Self-check quiz">
+  <div class="sec-head"><div><div class="secnum">Section 16</div><h2>Self-check quiz</h2></div></div>
+  <div id="quizBox"></div>
+</section>
+</main></div>
+
+<footer class="foot">Recommender Systems · Prof. Dr. Mehrdad Jalali · SRH University of Applied Sciences Heidelberg · Course repository: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems" target="_blank" rel="noopener">github.com/MehrdadJalali-AI/RecommenderSystems</a></footer>
+<script>// ---------- shared helpers for all chapter pages ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// theme
+(function () {
+  const saved = store.get('rs-theme', null);
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  const b = $('#themeBtn');
+  if (!b) return;
+  const label = () => {
+    const t = document.documentElement.getAttribute('data-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    b.textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+  };
+  label();
+  b.onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const nxt = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nxt);
+    store.set('rs-theme', nxt); label();
+  };
+})();
+
+// TOC, scroll spy, progress, "mark as understood"
+(function () {
+  const toc = $('#tocList'); const secs = $$('section.chap');
+  const key = 'rs-done-' + (document.body.dataset.chapter || 'x');
+  const done = new Set(store.get(key, []));
+  secs.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id; a.innerHTML = '<span class="dot"></span>' + esc(s.dataset.title || s.id);
+    if (done.has(s.id)) a.classList.add('done');
+    toc && toc.appendChild(a);
+    const head = s.querySelector('.sec-head');
+    if (head) {
+      const b = document.createElement('button'); b.className = 'donebtn';
+      const paint = () => { b.classList.toggle('on', done.has(s.id)); b.textContent = done.has(s.id) ? '✓ Understood' : 'Mark as understood'; a.classList.toggle('done', done.has(s.id)); updCount(); };
+      b.onclick = () => { done.has(s.id) ? done.delete(s.id) : done.add(s.id); store.set(key, [...done]); paint(); };
+      head.appendChild(b); setTimeout(paint);
+    }
+  });
+  function updCount() { const c = $('#doneCount'); if (c) c.textContent = done.size + ' / ' + secs.length + ' sections understood'; }
+  const links = toc ? $$('a', toc) : [];
+  const onScroll = () => {
+    const h = document.documentElement; const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    const bar = $('#progress'); if (bar) bar.style.width = (p * 100) + '%';
+    let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 140) cur = i; });
+    links.forEach((l, i) => l.classList.toggle('active', i === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+})();
+
+// tabs: <div class="tabs" data-group="x"><button data-tab="a">..</button></div> + <div class="tabpanel" data-group="x" data-tab="a">
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tabs button'); if (!b) return;
+  const g = b.parentElement.dataset.group;
+  $$('.tabs[data-group="' + g + '"] button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.tabpanel[data-group="' + g + '"]').forEach(p => p.classList.toggle('on', p.dataset.tab === b.dataset.tab));
+});
+
+// copy buttons on code
+function addCopy(root = document) {
+  $$('pre', root).forEach(p => {
+    if (p.querySelector('.copy')) return;
+    const b = document.createElement('button'); b.className = 'copy'; b.textContent = 'Copy';
+    b.onclick = () => { const t = p.querySelector('code') ? p.querySelector('code').innerText : p.innerText.replace(/Copy$/, ''); navigator.clipboard && navigator.clipboard.writeText(t); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); };
+    p.appendChild(b);
+  });
+}
+addCopy();
+
+// quiz engine: renderQuiz('#el', [{q, opts:[...], a: idx, why}])
+function renderQuiz(sel, items) {
+  const root = $(sel); if (!root) return; root.classList.add('quiz');
+  let right = 0, answered = 0;
+  const sc = document.createElement('p'); sc.className = 'score';
+  const upd = () => sc.textContent = `Score: ${right} / ${items.length}` + (answered === items.length ? (right === items.length ? ' — perfect! 🎉' : ' — review the explanations and try again.') : '');
+  items.forEach((it, qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<p>${qi + 1}. ${it.q}</p><div class="opts"></div><div class="why">💡 ${it.why}</div>`;
+    const o = d.querySelector('.opts');
+    it.opts.forEach((t, i) => {
+      const b = document.createElement('button'); b.innerHTML = t;
+      b.onclick = () => {
+        if (d.classList.contains('answered')) return;
+        d.classList.add('answered'); answered++;
+        if (i === it.a) { b.classList.add('right'); right++; } else { b.classList.add('wrong'); o.children[it.a].classList.add('right'); }
+        upd();
+      };
+      o.appendChild(b);
+    });
+    root.appendChild(d);
+  });
+  const r = document.createElement('button'); r.className = 'btn'; r.textContent = '↺ Reset quiz';
+  r.onclick = () => { root.innerHTML = ''; renderQuiz(sel, items); };
+  root.appendChild(sc); root.appendChild(r); upd();
+}
+
+// sorter engine (click a chip, then click a bucket — or drag): makeSorter('#el', cats:[{id,label}], items:[{t, c, why?}])
+function makeSorter(sel, cats, items) {
+  const root = $(sel); if (!root) return;
+  root.innerHTML = `<div class="pool small">Click an item, then click the box it belongs to (or drag it).</div><div class="sorter"></div><div class="btnrow"><button class="btn primary chk">Check answers</button><button class="btn rst">Reset</button></div><div class="feedback"></div>`;
+  const pool = $('.pool', root), sorter = $('.sorter', root), fb = $('.feedback', root);
+  let selected = null;
+  const shuffled = items.map((x, i) => ({ ...x, i })).sort(() => Math.random() - .5);
+  shuffled.forEach(it => {
+    const c = document.createElement('span'); c.className = 'chip'; c.textContent = it.t; c.draggable = true; c.dataset.c = it.c; c.dataset.i = it.i;
+    if (it.why) c.title = it.why;
+    c.onclick = e => { e.stopPropagation(); $$('.chip', root).forEach(x => x.classList.remove('sel')); selected = c; c.classList.add('sel'); };
+    c.ondragstart = ev => { selected = c; ev.dataTransfer.setData('text', it.i); };
+    pool.appendChild(c);
+  });
+  cats.forEach(cat => {
+    const b = document.createElement('div'); b.className = 'bucket'; b.dataset.id = cat.id; b.innerHTML = `<h5>${cat.label}</h5>`;
+    const drop = () => { if (selected) { b.appendChild(selected); selected.classList.remove('sel', 'right', 'wrong'); selected = null; } };
+    b.onclick = drop;
+    b.ondragover = e => { e.preventDefault(); b.classList.add('over'); };
+    b.ondragleave = () => b.classList.remove('over');
+    b.ondrop = e => { e.preventDefault(); b.classList.remove('over'); drop(); };
+    sorter.appendChild(b);
+  });
+  pool.onclick = () => { if (selected) { pool.appendChild(selected); selected.classList.remove('sel'); selected = null; } };
+  $('.chk', root).onclick = () => {
+    let ok = 0, placed = 0;
+    $$('.bucket .chip', root).forEach(c => { placed++; const good = c.parentElement.dataset.id === c.dataset.c; c.classList.toggle('right', good); c.classList.toggle('wrong', !good); if (good) ok++; });
+    fb.className = 'feedback show ' + (ok === items.length ? 'ok' : 'info');
+    fb.textContent = ok === items.length ? `All ${ok} correct — well done!` : `${ok} of ${items.length} correct (${items.length - placed} not placed yet). Red items are in the wrong box — hover them for a hint.`;
+  };
+  $('.rst', root).onclick = () => makeSorter(sel, cats, items);
+}
+
+// tiny syntax highlighter for python / sql / yaml snippets marked data-hl
+function hl(code, lang) {
+  let s = esc(code);
+  if (lang === 'py' || lang === 'sql') {
+    s = s.replace(/(#.*|--.*)$/gm, '<span class="c-c">$1</span>');
+    s = s.replace(/(&quot;.*?&quot;|'[^'\n]*')/g, '<span class="c-s">$1</span>');
+    const kw = lang === 'py' ? 'def|return|import|from|as|for|in|if|else|try|except|with|lambda|True|False|None|print' : 'SELECT|FROM|WHERE|GROUP BY|ORDER BY|JOIN|LEFT JOIN|ON|AS|WITH|SUM|COUNT|AND|OR|MATCH|RETURN|PREFIX';
+    s = s.replace(new RegExp('\\b(' + kw + ')\\b', 'g'), '<span class="c-k">$1</span>');
+  } else if (lang === 'yaml') {
+    s = s.replace(/(#.*)$/gm, '<span class="c-c">$1</span>').replace(/^(\s*-?\s*)([\w_]+):/gm, '$1<span class="c-k">$2</span>:');
+  }
+  return s;
+}
+$$('pre code[data-hl]').forEach(c => { c.innerHTML = hl(c.textContent, c.dataset.hl); });
+</script>
+<script>
+// ================= Chapter 1 widgets =================
+// ---- 1 overload calculator
+(function () {
+  const sz = $('#ovSize'), sec = $('#ovSec');
+  const fmt = s => s < 120 ? Math.round(s) + ' s' : s < 7200 ? Math.round(s / 60) + ' min' : s < 172800 ? Math.round(s / 3600) + ' h' : s < 63072000 ? Math.round(s / 86400) + ' days' : Math.round(s / 31536000).toLocaleString('en') + ' years';
+  function upd() {
+    const n = Math.round(Math.pow(10, +sz.value)), s = +sec.value;
+    $('#ovN').textContent = n.toLocaleString('en'); $('#ovS').textContent = s;
+    $('#ovTime').textContent = fmt(n * s); $('#ovTop').textContent = fmt(10 * s);
+    $('#ovNote').textContent = n >= 1e7 ? 'That is roughly a music-streaming catalog. Even at one item per second, a lifetime would not be enough.' :
+      n >= 1e5 ? 'A large online shop or video library. Browsing everything is no longer an option.' : 'Even a small catalog takes far longer than a short list.';
+  }
+  sz.oninput = sec.oninput = upd; upd();
+})();
+
+// ---- 2 score -> rank -> select
+(function () {
+  const items = [['Toy Story', 0.31, false], ['Interstellar', 0.94, true], ['Arrival', 0.88, false], ['Titanic', 0.22, false], ['The Martian', 0.91, false], ['Gravity', 0.83, false], ['Up', 0.40, false]];
+  const out = $('#whatOut');
+  const show = i => {
+    $$('#whatFlow .step').forEach(s => s.classList.toggle('on', +s.dataset.i === i));
+    let rows = items.map(x => x.slice());
+    if (i >= 1) rows.sort((a, b) => b[1] - a[1]);
+    if (i >= 2) rows = rows.filter(r => !r[2]).slice(0, 3);
+    const title = ['Every candidate gets a score for Anna', 'Sorted by score', 'Final top-3: Interstellar is removed because Anna has already seen it'][i];
+    out.innerHTML = `<h4>${title}</h4>` + rows.map(r => `<div style="display:flex;gap:10px;align-items:center;margin:4px 0"><span style="width:110px">${r[0]}${r[2] ? ' <span class="tag">seen</span>' : ''}</span><div class="meter" style="flex:1"><div style="width:${r[1] * 100}%"></div></div><b style="width:40px;text-align:right">${r[1].toFixed(2)}</b></div>`).join('');
+  };
+  $$('#whatFlow .step').forEach(s => s.onclick = () => show(+s.dataset.i)); show(0);
+})();
+
+makeSorter('#sortPers', [{ id: 'rs', label: '🎯 Recommender system (chooses items)' }, { id: 'p', label: '🎨 Other personalization (changes how it looks)' }], [
+  { t: 'Discover Weekly playlist', c: 'rs' }, { t: '“Customers also bought” row', c: 'rs' }, { t: 'TikTok For You feed', c: 'rs' }, { t: 'News app picks 10 articles for you', c: 'rs' },
+  { t: 'App shows your first name', c: 'p', why: 'nothing is selected from a catalog' }, { t: 'Dark mode remembered', c: 'p' }, { t: 'Prices shown in your currency', c: 'p' }, { t: 'Interface in German', c: 'p' }]);
+
+// ---- 4 matrix
+(function () {
+  const U = ['Anna', 'Ben', 'Chen', 'Dana', 'Emil'], I = ['Inception', 'Titanic', 'Toy Story', 'Matrix', 'Up', 'Arrival'];
+  let R = [[5, 0, 0, 4, 0, 5], [0, 4, 5, 0, 4, 0], [4, 0, 0, 5, 0, 0], [0, 5, 0, 0, 0, 0], [0, 0, 4, 0, 0, 0]];
+  const tbl = $('#mx');
+  function draw() {
+    tbl.innerHTML = '<tr><th></th>' + I.map(i => `<th>${i}</th>`).join('') + '</tr>' + U.map((u, r) => `<tr><th style="text-align:right">${u}</th>` + I.map((_, c) => `<td class="mxc ${R[r][c] ? 'on' : ''}" data-r="${r}" data-c="${c}">${R[r][c] ? '★ ' + R[r][c] : '·'}</td>`).join('') + '</tr>').join('');
+    $$('.mxc', tbl).forEach(td => td.onclick = () => { const r = +td.dataset.r, c = +td.dataset.c; R[r][c] = R[r][c] ? 0 : 4; draw(); });
+    const filled = R.flat().filter(Boolean).length;
+    $('#mxFilled').textContent = filled + ' / ' + U.length * I.length;
+    $('#mxDens').textContent = Math.round(100 * filled / (U.length * I.length)) + ' %';
+    const liked = r => new Set(R[r].map((v, c) => v >= 4 ? c : -1).filter(c => c >= 0));
+    const e = liked(4); let best = [], bs = 0;
+    for (let r = 0; r < 4; r++) { const o = liked(r); const inter = [...e].filter(x => o.has(x)).length; const uni = new Set([...e, ...o]).size; const j = uni ? inter / uni : 0; if (j > bs + 1e-9) { bs = j; best = [U[r]]; } else if (j > 0 && Math.abs(j - bs) < 1e-9) best.push(U[r]); }
+    $('#mxSim').textContent = bs ? best.join(', ') + ' (' + bs.toFixed(2) + ')' : 'nobody';
+  }
+  draw();
+})();
+
+makeSorter('#sortFb', [{ id: 'e', label: '🗣 Explicit (user says it)' }, { id: 'i', label: '👀 Implicit (inferred from behaviour)' }], [
+  { t: '★★★★ rating', c: 'e' }, { t: 'thumbs up', c: 'e' }, { t: '“Not interested” button', c: 'e' }, { t: 'follow an artist', c: 'e' }, { t: 'add to wishlist', c: 'e' },
+  { t: 'watched 95 % of a video', c: 'i' }, { t: 'skipped a song after 10 s', c: 'i' }, { t: 'clicked a product', c: 'i' }, { t: 'bought an item', c: 'i', why: 'a purchase is behaviour — strong, but not a rating' }, { t: 'replayed a song 3 times', c: 'i' }]);
+
+// ---- 6 toy recommender
+(function () {
+  const M = [['Inception', ['sci-fi', 'thriller']], ['Interstellar', ['sci-fi', 'drama']], ['Arrival', ['sci-fi', 'drama']], ['Titanic', ['romance', 'drama']], ['The Notebook', ['romance', 'drama']], ['Toy Story', ['animation', 'comedy']], ['Up', ['animation', 'comedy']], ['The Matrix', ['sci-fi', 'action']]];
+  const base = { Anna: [0, 7], Ben: [3, 4, 1], Chen: [0, 1, 7, 2], Dana: [5, 6, 3], Emil: [5, 0, 6], 'New user': [] };
+  const users = JSON.parse(JSON.stringify(base));
+  let cur = 'Anna', meth = 'Popularity';
+  const methods = ['Popularity', 'Content-based', 'Collaborative', 'Hybrid'];
+  const others = u => Object.keys(users).filter(x => x !== u && x !== 'New user');
+  function pop(u) { const c = Array(M.length).fill(0); Object.keys(users).forEach(x => users[x].forEach(i => c[i]++)); return c.map((v, i) => [i, v]); }
+  function cb(u) { const prof = {}; users[u].forEach(i => M[i][1].forEach(g => prof[g] = (prof[g] || 0) + 1)); return M.map((m, i) => [i, m[1].reduce((s, g) => s + (prof[g] || 0), 0)]); }
+  function cf(u) {
+    const me = new Set(users[u]); const sc = Array(M.length).fill(0); const why = {};
+    others(u).forEach(o => { const os = new Set(users[o]); const inter = [...me].filter(x => os.has(x)).length; const uni = new Set([...me, ...os]).size; const sim = uni ? inter / uni : 0; if (sim > 0) os.forEach(i => { sc[i] += sim; (why[i] = why[i] || []).push(o); }); });
+    return [sc.map((v, i) => [i, v]), why];
+  }
+  function recs() {
+    const seen = new Set(users[cur]); let s, why = '';
+    const norm = a => { const mx = Math.max(...a.map(x => x[1]), 0); return a.map(x => [x[0], mx ? x[1] / mx : 0]); };
+    if (meth === 'Popularity') { s = pop(cur); why = 'Same list for everybody: the movies liked by the most users.'; }
+    if (meth === 'Content-based') { s = cb(cur); why = users[cur].length ? 'Genres in the liked movies: ' + [...new Set(users[cur].flatMap(i => M[i][1]))].join(', ') + '. Movies sharing these genres score highest.' : 'No liked movies → no profile → nothing to compare (cold start).'; }
+    if (meth === 'Collaborative') { const [a, w] = cf(cur); s = a; const top = a.filter(x => !seen.has(x[0]) && x[1] > 0).sort((x, y) => y[1] - x[1])[0]; why = top ? `Users with overlapping likes (${[...new Set(w[top[0]])].join(', ')}) liked these movies.` : 'Nobody shares a liked movie with this user → nothing to recommend (cold start / sparsity).'; }
+    if (meth === 'Hybrid') { const p = norm(pop(cur)), c = norm(cb(cur)), f = norm(cf(cur)[0]); s = p.map((x, i) => [i, 0.2 * x[1] + 0.4 * c[i][1] + 0.4 * f[i][1]]); why = 'Score = 0.2 · popularity + 0.4 · content + 0.4 · collaborative. Works even for a new user, thanks to the popularity part.'; }
+    const list = s.filter(x => !seen.has(x[0]) && x[1] > 0).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3);
+    $('#toyRecs').innerHTML = list.length ? list.map(x => `<li>${M[x[0]][0]} <span class="small">(${M[x[0]][1].join(', ')})</span></li>`).join('') : '<li class="small">— empty —</li>';
+    $('#toyWhy').textContent = why;
+  }
+  function draw() {
+    $('#toyUsers').innerHTML = Object.keys(users).map(u => `<button class="btn ${u === cur ? 'sel' : ''}" data-u="${u}">${u}</button>`).join('');
+    $('#toyMethods').innerHTML = methods.map(m => `<button class="btn ${m === meth ? 'sel' : ''}" data-m="${m}">${m}</button>`).join('');
+    $$('#toyUsers button').forEach(b => b.onclick = () => { cur = b.dataset.u; draw(); });
+    $$('#toyMethods button').forEach(b => b.onclick = () => { meth = b.dataset.m; draw(); });
+    $('#toyLiked').innerHTML = M.map((m, i) => `<span class="chip ${users[cur].includes(i) ? 'right' : ''}" data-i="${i}" style="cursor:pointer">${m[0]}</span>`).join('');
+    $$('#toyLiked .chip').forEach(c => c.onclick = () => { const i = +c.dataset.i, a = users[cur]; const k = a.indexOf(i); k >= 0 ? a.splice(k, 1) : a.push(i); draw(); });
+    recs();
+  }
+  draw();
+})();
+
+makeSorter('#sortFam', [{ id: 'p', label: 'Popularity' }, { id: 'cb', label: 'Content-based' }, { id: 'cf', label: 'Collaborative filtering' }, { id: 'h', label: 'Hybrid' }], [
+  { t: '“Top 10 in Germany today”', c: 'p' }, { t: 'Bestseller list on a shop home page', c: 'p' },
+  { t: '“More sci-fi like Interstellar” (by genre)', c: 'cb' }, { t: 'Job ads matched to the skills in your CV', c: 'cb' },
+  { t: '“Customers who bought this also bought…”', c: 'cf' }, { t: '“Fans of this artist also like…”', c: 'cf' },
+  { t: 'Popular items for new users, CF once they have history', c: 'h', why: 'switching between methods = hybrid' }, { t: 'CF finds 500 candidates, a content model re-ranks them', c: 'h' }]);
+
+// ---- 10 precision / recall
+(function () {
+  const L = ['Arrival', 'Gravity', 'Moon', 'Titanic', 'Dune', 'Up', 'Contact', 'Solaris', 'Alien', 'Her'];
+  const rel = new Set([0, 2, 4, 7]);
+  const k = $('#prK'), rt = $('#prR');
+  function upd() {
+    const K = +k.value; let R = +rt.value;
+    const hitsAll = rel.size; if (R < hitsAll) { R = hitsAll; rt.value = R; }
+    $('#prKv').textContent = K; $('#prRv').textContent = R;
+    $('#prList').innerHTML = L.map((t, i) => `<span class="chip ${rel.has(i) ? 'right' : ''}" data-i="${i}" style="cursor:pointer;${i >= K ? 'opacity:.35' : ''}">${i + 1}. ${t}${rel.has(i) ? ' ✓' : ''}</span>`).join('');
+    $$('#prList .chip').forEach(c => c.onclick = () => { const i = +c.dataset.i; rel.has(i) ? rel.delete(i) : rel.add(i); upd(); });
+    const hits = [...rel].filter(i => i < K).length;
+    $('#prP').textContent = (hits / K).toFixed(2); $('#prRec').textContent = (hits / R).toFixed(2);
+    $('#prNote').textContent = `${hits} hit(s) in the top-${K}. Precision = ${hits}/${K}, Recall = ${hits}/${R}. Increase K: recall can only go up, precision usually goes down.`;
+  }
+  k.oninput = rt.oninput = upd; upd();
+})();
+
+// ---- 11 beyond accuracy
+(function () {
+  const A = [['The Shawshank Redemption', 'drama', 0.95, 1], ['The Godfather', 'drama', 0.9, 1], ['Forrest Gump', 'drama', 0.93, 1], ['Schindler’s List', 'drama', 0.85, 1], ['The Green Mile', 'drama', 0.8, 1]];
+  const B = [['The Shawshank Redemption', 'drama', 0.95, 1], ['Amélie', 'comedy', 0.45, 1], ['Spirited Away', 'animation', 0.4, 1], ['Moon', 'sci-fi', 0.2, 0], ['Paterson', 'drama', 0.1, 1]];
+  const box = (sel, L) => {
+    const div = new Set(L.map(x => x[1])).size / L.length, nov = 1 - L.reduce((s, x) => s + x[2], 0) / L.length, acc = L.reduce((s, x) => s + x[3], 0) / L.length;
+    $(sel).innerHTML = '<ol>' + L.map(x => `<li>${x[0]} <span class="tag">${x[1]}</span> <span class="small">known by ${Math.round(x[2] * 100)} %${x[3] ? '' : ' · not liked'}</span></li>`).join('') + '</ol>' +
+      `<div class="kpis"><div class="kpi"><div class="v">${acc.toFixed(2)}</div><div class="l">precision@5</div></div><div class="kpi"><div class="v">${div.toFixed(2)}</div><div class="l">diversity</div></div><div class="kpi"><div class="v">${nov.toFixed(2)}</div><div class="l">novelty</div></div></div>`;
+  };
+  box('#baA', A); box('#baB', B);
+})();
+
+// ---- 12 feedback loop
+(function () {
+  let plays, round;
+  const songs = ['Song A', 'Song B', 'Song C', 'Song D', 'Song E', 'Song F', 'Song G', 'Song H', 'Song I', 'Song J'];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const reset = () => { seed = 7; plays = songs.map((_, i) => 100 + (i === 3 ? 3 : 0) + Math.floor(rnd() * 4)); round = 0; draw(); };
+  function step() {
+    for (let r = 0; r < 5; r++) {
+      const order = plays.map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      let shown = order.slice(0, 3);
+      if ($('#lpExp').checked) shown = order.slice(0, 2).concat(order[2 + Math.floor(rnd() * 8)]);
+      for (let u = 0; u < 100; u++) { if (rnd() < 0.85) plays[shown[Math.floor(rnd() * shown.length)]]++; else plays[Math.floor(rnd() * 10)]++; }
+      round++;
+    }
+    draw();
+  }
+  function draw() {
+    const mx = Math.max(...plays), tot = plays.reduce((a, b) => a + b, 0);
+    const top3 = [...plays].sort((a, b) => b - a).slice(0, 3).reduce((a, b) => a + b, 0);
+    $('#lpBars').innerHTML = plays.map((p, i) => `<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:60px" class="small">${songs[i]}</span><div class="meter" style="flex:1"><div style="width:${100 * p / mx}%"></div></div><span class="small" style="width:44px;text-align:right">${p}</span></div>`).join('');
+    $('#lpNote').textContent = `After ${round} rounds the top-3 songs have ${Math.round(100 * top3 / tot)} % of all plays (they started with about 30 %). ` + (round ? 'Songs that are never shown can never catch up — the system only learns what it shows.' : '');
+  }
+  $('#lpStep').onclick = step; $('#lpReset').onclick = reset; reset();
+})();
+
+// ---- quiz
+renderQuiz('#quizBox', [
+  { q: 'What does a recommender system do?', opts: ['Changes the colour scheme of an app for each user', 'Predicts how much a user will like items and shows the best ones first', 'Stores user data in a database', 'Searches for an item the user typed in'], a: 1, why: 'Score → rank → select. Changing the look is personalization, but not recommendation.' },
+  { q: 'Which of these is <b>implicit</b> feedback?', opts: ['A 5-star rating', 'A thumbs-down', 'Watching 95 % of a video', 'Following an artist'], a: 2, why: 'Implicit feedback is inferred from behaviour; the user never said “I like this”.' },
+  { q: 'MovieLens has 610 users, 9,724 movies and 100,836 ratings. The density of the matrix is about…', opts: ['17 %', '1.7 %', '0.17 %', '98 %'], a: 1, why: '100,836 ÷ (610 × 9,724) ≈ 0.017 = 1.7 % — so 98.3 % of the cells are empty.' },
+  { q: '“Customers who bought this item also bought…” is typically…', opts: ['popularity', 'content-based filtering', 'item–item collaborative filtering', 'a search engine'], a: 2, why: 'It links items that were bought by the same people — no product features needed.' },
+  { q: 'A brand-new song has no plays yet. Which method can still recommend it?', opts: ['User–user collaborative filtering', 'Item–item collaborative filtering', 'Content-based filtering using audio features and genre', 'None'], a: 2, why: 'Item cold start: CF needs interactions, content-based only needs item features.' },
+  { q: 'Top-5 list, 2 of the 5 are relevant, the user has 8 relevant items in total. Precision@5 and Recall@5?', opts: ['0.40 and 0.25', '0.25 and 0.40', '0.40 and 0.40', '2 and 8'], a: 0, why: 'Precision = 2/5 = 0.40; Recall = 2/8 = 0.25.' },
+  { q: 'Why do we hide the <b>last</b> 20 % of each user’s ratings for testing?', opts: ['Because the last ratings are the most accurate', 'So that we never use the future to predict the past', 'Because it is faster', 'To remove users with few ratings'], a: 1, why: 'A time-based split mimics reality: the model only knows the past when it recommends.' },
+  { q: 'A playlist where all 10 songs are by the same artist mainly lacks…', opts: ['precision', 'recall', 'diversity', 'coverage of the user'], a: 2, why: 'Diversity measures how different the recommended items are from each other.' },
+  { q: 'What is a feedback loop in a recommender?', opts: ['A user writes a review', 'The model learns from clicks on items it chose to show, so popular items get more popular', 'An A/B test', 'A bug in the code'], a: 1, why: 'Users can only react to what they see; those reactions train the next model.' },
+  { q: 'Under the EU Digital Services Act, very large online platforms must…', opts: ['stop using recommenders', 'offer at least one recommender option not based on profiling', 'publish their source code', 'use only popularity'], a: 1, why: 'Platforms must explain the main parameters, and very large ones must offer a non-profiling option.' }
+]);
+
+// widgets above change the page height: jump to the requested section again once everything is drawn
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 0); }
+</script>
+</body></html>
