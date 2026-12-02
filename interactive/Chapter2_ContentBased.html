@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ch2 · Content-Based Recommendation</title>
+<style>:root{
+  --bg:#f7f5f2; --surface:#ffffff; --surface2:#f1eee9; --ink:#1f1d1a; --muted:#5f5a53; --line:#e3ded6;
+  --accent:#c9471a; --accent-soft:#fbe9e1; --blue:#1f5fa8; --blue-soft:#e6eef8; --green:#21794f; --green-soft:#e2f2ea;
+  --amber:#9a5a0f; --amber-soft:#fbf0de; --purple:#5a43a6; --purple-soft:#ece8f8; --red:#b42318; --red-soft:#fde8e6;
+  --code-bg:#1e1f24; --code-ink:#e8e6e3; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05);
+  --radius:14px; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141312; --surface:#1d1c1a; --surface2:#262421; --ink:#eeebe6; --muted:#a8a29a; --line:#35322e;
+  --accent:#f07a4a; --accent-soft:#3a2219; --blue:#7fb0ec; --blue-soft:#1a2738; --green:#6fcf9f; --green-soft:#173027;
+  --amber:#e8b062; --amber-soft:#33281a; --purple:#b3a3f0; --purple-soft:#26213a; --red:#f2877d; --red-soft:#3a1d1a;
+  --code-bg:#0f0f11; --shadow:0 1px 2px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{
+  --bg:#141312; --surface:#1d1c1a; --surface2:#262421; --ink:#eeebe6; --muted:#a8a29a; --line:#35322e;
+  --accent:#f07a4a; --accent-soft:#3a2219; --blue:#7fb0ec; --blue-soft:#1a2738; --green:#6fcf9f; --green-soft:#173027;
+  --amber:#e8b062; --amber-soft:#33281a; --purple:#b3a3f0; --purple-soft:#26213a; --red:#f2877d; --red-soft:#3a1d1a;
+  --code-bg:#0f0f11; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface2);padding:.1em .35em;border-radius:5px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+h2{font-size:1.65rem;letter-spacing:-.01em}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 20px}
+.brand{font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap}
+.chapnav{display:flex;gap:6px;overflow-x:auto;flex:1}
+.chapnav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.9rem;white-space:nowrap;border:1px solid transparent}
+.chapnav a.on{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);font-weight:600}
+.iconbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.progress{height:3px;background:var(--accent);width:0;transition:width .1s}
+.hero{max-width:1240px;margin:0 auto;padding:48px 20px 24px}
+.hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+.hero h1{font-size:clamp(1.9rem,4vw,2.8rem);letter-spacing:-.02em;margin:.2em 0 .35em}
+.hero p.lead{font-size:1.12rem;color:var(--muted);max-width:760px}
+.objectives{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.93rem}
+.objectives b{display:block;color:var(--accent);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;padding:0 20px 80px}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:.9rem}
+.toc h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.toc a{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+.toc a.active{color:var(--ink);background:var(--surface);border-left-color:var(--accent)}
+.toc a .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.toc a.done .dot{background:var(--green);border-color:var(--green)}
+section.chap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:24px;box-shadow:var(--shadow)}
+section.chap > .sec-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.secnum{color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.donebtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.donebtn.on{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h4{margin-bottom:.3em}
+.card p:last-child{margin-bottom:0}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout.green{border-color:var(--green);background:var(--green-soft)}
+.callout.blue{border-color:var(--blue);background:var(--blue-soft)}
+.callout.amber{border-color:var(--amber);background:var(--amber-soft)}
+.callout b:first-child{display:block;margin-bottom:2px}
+.analogy{display:flex;gap:12px;background:var(--purple-soft);border-radius:12px;padding:14px 16px;margin:16px 0}
+.analogy .ico{font-size:1.5rem;line-height:1}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.tag.blue{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.tag.green{background:var(--green-soft);color:var(--green);border-color:transparent}
+.tag.amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.purple{background:var(--purple-soft);color:var(--purple);border-color:transparent}
+.widget{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:18px;margin:18px 0;background:var(--bg)}
+.widget > .wtitle{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px}
+.widget > .wtitle::before{content:"▶ TRY IT";font-size:.7rem;letter-spacing:.08em;background:var(--accent);color:#fff;padding:2px 8px;border-radius:999px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:.92rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{font-family:var(--mono);font-size:.85rem;width:100%}
+label{font-size:.9rem}
+input[type=range]{accent-color:var(--accent);width:100%}
+.tablewrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface2);font-weight:600;white-space:nowrap}
+td.bad,span.bad{background:var(--red-soft);color:var(--red)}
+td.good{background:var(--green-soft);color:var(--green)}
+td.warn{background:var(--amber-soft);color:var(--amber)}
+tr.hl td{background:var(--accent-soft)}
+td[contenteditable]{outline:none;cursor:text}
+td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow:auto;font:13px/1.55 var(--mono);position:relative;margin:10px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .copy{position:absolute;top:8px;right:8px;font-size:.72rem;background:#ffffff1a;color:#ddd;border:1px solid #ffffff30;border-radius:6px;padding:2px 8px;cursor:pointer}
+.c-k{color:#f4a261}.c-s{color:#9ad59a}.c-c{color:#8b8f98;font-style:italic}.c-n{color:#82b8ff}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--muted);padding:9px 14px;cursor:pointer;font:inherit;font-size:.93rem;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tabpanel{display:none}.tabpanel.on{display:block}
+details.reveal{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+details.reveal summary{cursor:pointer;font-weight:600}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.links a{display:block;text-decoration:none;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .15s,transform .15s}
+.links a:hover{border-color:var(--accent);transform:translateY(-1px)}
+.links a b{display:block;color:var(--accent);font-size:.95rem}
+.links a span{font-size:.84rem;color:var(--muted)}
+.quiz .q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.quiz .q p{font-weight:600;margin-bottom:8px}
+.quiz .opts{display:grid;gap:6px}
+.quiz .opts button{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.93rem}
+.quiz .opts button.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.quiz .opts button.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.quiz .why{display:none;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.quiz .q.answered .why{display:block}
+.score{font-weight:700;color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0}
+.flow .step{flex:1 1 130px;background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .15s;position:relative}
+.flow .step small{display:block;color:var(--muted);font-size:.8rem}
+.flow .step.on{border-color:var(--accent);background:var(--accent-soft)}
+.flow .arrow{align-self:center;color:var(--muted)}
+.feedback{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:.92rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--green-soft);color:var(--green)}
+.feedback.no{background:var(--red-soft);color:var(--red)}
+.feedback.info{background:var(--blue-soft);color:var(--blue)}
+.meter{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter > div{height:100%;background:var(--green);transition:width .3s}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .v{font-size:1.5rem;font-weight:700}
+.kpi .l{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sorter{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.bucket{min-height:110px;border:2px dashed var(--line);border-radius:10px;padding:8px}
+.bucket h5{margin:0 0 6px;font-size:.85rem}
+.bucket.over{border-color:var(--accent);background:var(--accent-soft)}
+.chip{display:inline-block;margin:3px;padding:5px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;cursor:grab;user-select:none}
+.chip.sel{outline:2px solid var(--accent)}
+.chip.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.chip.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.pool{min-height:50px;padding:8px;border-radius:10px;background:var(--surface2);margin-bottom:10px}
+.small{font-size:.86rem;color:var(--muted)}
+.foot{max-width:1240px;margin:0 auto;padding:20px;color:var(--muted);font-size:.85rem;text-align:center}
+svg text{font-family:inherit}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+  section.chap{padding:18px}
+  .hero{padding:28px 16px 16px}
+  .layout{padding:0 16px 60px}
+  .topbar-inner{padding:8px 16px}
+}
+@media print{.topbar,.toc,.widget,.donebtn{display:none}.layout{display:block}}
+@media (max-width:700px){#doneCount{display:none}.brand{display:none}}
+
+.chapnav a.soon{opacity:.45;cursor:default}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.purple{background:var(--purple-soft);color:var(--purple);border-color:transparent}
+table.mx td,table.mx th{text-align:center;padding:6px 8px;border:1px solid var(--line)}
+td.mxc{cursor:pointer;background:var(--surface2);color:var(--muted);min-width:70px}
+td.mxc.on{background:var(--green-soft);color:var(--green);font-weight:700}
+td.mxc:hover{outline:2px solid var(--accent)}
+.prlist .chip{cursor:pointer}
+input[type=range]{accent-color:var(--accent)}
+</style></head>
+<body data-chapter="2">
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="#top">Recommender Systems</a><nav class="chapnav"><a href="Chapter1_Introduction.html">Ch 1 · Introduction</a><a href="Chapter2_ContentBased.html" class="on">Ch 2 · Content-Based</a><a class="soon">Ch 3 · Memory-Based CF</a><a class="soon">Ch 4 · Model-Based CF</a><a class="soon">Ch 5 · Hybrid &amp; Production</a></nav><span class="small" id="doneCount"></span><button class="iconbtn" id="themeBtn">☾ Dark</button></div><div class="progress" id="progress"></div></div>
+<header class="hero" id="top">
+  <div class="kicker">Chapter 2 · Interactive study guide</div>
+  <h1>Content-Based Recommendation</h1>
+  <p class="lead">Recommend more of what a user already loves: turn items into vectors, weigh words with TF-IDF, measure similarity, build a user profile, rank, explain — and test honestly against a baseline. Read, click, type and test yourself.</p>
+  <div class="objectives">
+    <div><b>You will be able to</b>Represent items as feature vectors (one-hot, Bag-of-Words, TF-IDF)</div>
+    <div><b>You will be able to</b>Compute cosine and Jaccard similarity and choose between them</div>
+    <div><b>You will be able to</b>Build a user profile, rank unseen items and explain the result</div>
+    <div><b>You will be able to</b>Evaluate content-based against popularity — accuracy and coverage</div>
+  </div>
+</header>
+<div class="layout">
+<aside class="toc"><h4>In this chapter</h4><nav id="tocList"></nav></aside>
+<main>
+
+<section class="chap" id="why" data-title="Why content-based?">
+  <div class="sec-head"><div><div class="secnum">Section 1</div><h2>From one list for everybody to one list per user</h2></div></div>
+  <p>In Chapter 1 the popularity baseline showed <b>every user the same top-10</b>. Content-based recommendation gives each user a <b>personal</b> list by looking at <b>what the items are</b>: genres, tags, text, audio, images.</p>
+  <div class="callout"><b>Core principle</b><br>Recommend new items that are <b>similar to the items the user liked before</b>.</div>
+</section>
+
+<section class="chap" id="pipeline" data-title="The pipeline">
+  <div class="sec-head"><div><div class="secnum">Section 2</div><h2>The content-based pipeline</h2></div></div>
+  <p>Click each step.</p>
+  <div class="flow" id="pipeFlow">
+    <div class="step on" data-i="0"><b>1 · Features</b><small>what describes an item?</small></div><div class="arrow">→</div>
+    <div class="step" data-i="1"><b>2 · Vectors</b><small>features → numbers</small></div><div class="arrow">→</div>
+    <div class="step" data-i="2"><b>3 · Profile</b><small>what does the user like?</small></div><div class="arrow">→</div>
+    <div class="step" data-i="3"><b>4 · Similarity</b><small>profile vs. every item</small></div><div class="arrow">→</div>
+    <div class="step" data-i="4"><b>5 · Rank &amp; explain</b><small>top-N + “because…”</small></div>
+  </div>
+  <div class="card" id="pipeOut"></div>
+  <h3 style="margin-top:18px">Typical features per domain</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Domain</th><th>Typical content features</th></tr>
+    <tr><td>Movies &amp; series</td><td>genres, plot, cast, director, user tags, poster</td></tr>
+    <tr><td>Music</td><td>audio features (tempo, energy), genre, artist, lyrics</td></tr>
+    <tr><td>News</td><td>words in the article, topic, source, recency</td></tr>
+    <tr><td>Jobs</td><td>skills, job title, location, salary range</td></tr>
+    <tr><td>Products</td><td>category, brand, price, description, image</td></tr>
+  </table></div>
+</section>
+
+<section class="chap" id="vectors" data-title="Feature vectors">
+  <div class="sec-head"><div><div class="secnum">Section 3</div><h2>Items as feature vectors</h2></div></div>
+  <p><b>Categorical</b> features (genre, actor, tag) become <b>one-hot</b> columns — 1 if the item has it, 0 if not. <b>Numeric</b> features (year, runtime, price) are <b>scaled</b> to the same range, e.g. min–max to 0…1, so a year like 1995 does not drown the 0/1 columns.</p>
+  <div class="widget"><div class="wtitle">Describe a movie, find its genre twins (Jaccard)</div>
+    <p class="small">Tick the genres of “your” movie. The table shows its one-hot vector and the Jaccard similarity to six real movies.</p>
+    <div class="btnrow" id="gnBtns"></div>
+    <div class="tablewrap" style="margin-top:10px"><table id="gnTbl"></table></div>
+    <p class="small" id="gnNote"></p>
+  </div>
+</section>
+
+<section class="chap" id="tfidf" data-title="Bag-of-Words & TF-IDF">
+  <div class="sec-head"><div><div class="secnum">Section 4</div><h2>Text as numbers: Bag-of-Words and TF-IDF</h2></div></div>
+  <p><b>Bag-of-Words</b> counts how often each word appears in an item. <b>TF-IDF</b> multiplies this count by how <b>rare</b> the word is in the whole collection:</p>
+  <pre><code>tfidf(t, item) = tf(t, item) × log( N / number of items containing t )</code></pre>
+  <p>Frequent here, rare elsewhere = important. In MovieLens, the tag <b>pixar</b> gets weight 0.84 for Toy Story, the genre <b>adventure</b> only 0.15.</p>
+  <div class="widget"><div class="wtitle">TF-IDF calculator — edit the descriptions</div>
+    <div class="grid2" id="tfInputs"></div>
+    <div class="btnrow" style="margin-top:10px"><button class="btn primary" id="tfRun">Compute</button></div>
+    <div class="grid2" style="margin-top:10px">
+      <div><h4>Top TF-IDF words per item</h4><div id="tfTop"></div></div>
+      <div><h4>Cosine similarity between items</h4><div class="tablewrap"><table id="tfSim"></table></div></div>
+    </div>
+    <p class="small">Stop words (a, the, with, …) are removed. Try adding the word “fun” to every description: its IDF drops to 0.</p>
+  </div>
+</section>
+
+<section class="chap" id="similarity" data-title="Similarity measures">
+  <div class="sec-head"><div><div class="secnum">Section 5</div><h2>Cosine, Jaccard, Euclidean</h2></div></div>
+  <div class="grid3">
+    <div class="card"><span class="tag green">default</span><h4>Cosine</h4><p>Angle between two vectors. 1 = same direction, 0 = nothing in common. Ignores length. Use for TF-IDF, embeddings, profiles.</p></div>
+    <div class="card"><span class="tag amber">sets</span><h4>Jaccard</h4><p>|A ∩ B| / |A ∪ B|. Use for binary features such as genres or tags. Ties are common.</p></div>
+    <div class="card"><span class="tag blue">distance</span><h4>Euclidean</h4><p>Straight-line distance — <b>smaller is more similar</b>. Use for dense numeric features on the same scale.</p></div>
+  </div>
+  <div class="widget"><div class="wtitle">Move two vectors and watch the measures</div>
+    <div class="grid2">
+      <div>
+        <label class="small">A = (<b id="axv">2</b>, <b id="ayv">1</b>)</label><input type="range" id="ax" min="0" max="5" step="0.5" value="2" style="width:100%"><input type="range" id="ay" min="0" max="5" step="0.5" value="1" style="width:100%">
+        <label class="small">B = (<b id="bxv">2</b>, <b id="byv">1.5</b>)</label><input type="range" id="bx" min="0" max="5" step="0.5" value="2" style="width:100%"><input type="range" id="by" min="0" max="5" step="0.5" value="1.5" style="width:100%">
+        <div class="kpis"><div class="kpi"><div class="v" id="cosV">–</div><div class="l">cosine</div></div><div class="kpi"><div class="v" id="eucV">–</div><div class="l">Euclidean</div></div></div>
+        <p class="small">Try B = (4, 2): cosine stays 1.00 (same direction), Euclidean grows — this is why cosine suits text of different lengths.</p>
+      </div>
+      <div><svg id="vecSvg" viewBox="0 0 260 260" style="width:100%;max-width:300px;background:var(--surface2);border-radius:10px"></svg></div>
+    </div>
+  </div>
+  <div class="callout amber"><b>Lab 2.1 result</b><br>With Jaccard on genres, <b>12 movies tie at 1.0</b> with Toy Story. TF-IDF on genres + tags ranks <b>A Bug's Life (0.86)</b>, <b>Toy Story 2 (0.64)</b> and <b>Up (0.41)</b> first.</div>
+</section>
+
+<section class="chap" id="profile" data-title="User profile">
+  <div class="sec-head"><div><div class="secnum">Section 6</div><h2>The user profile</h2></div></div>
+  <p>The profile is the <b>average of the vectors of the items the user liked</b> — so it lives in the same space as the items. Better profiles weight by <b>rating</b>, subtract the user's <b>mean rating</b>, use <b>implicit</b> signals and favour <b>recent</b> interests: <code>weight = e^(−λ · age)</code>.</p>
+  <div class="widget"><div class="wtitle">Build a profile, get recommendations</div>
+    <p class="small">Click movies to like them. Each liked movie has an age (months ago). Move the recency slider and switch on diversity.</p>
+    <div id="pfMovies"></div>
+    <div class="grid2" style="margin-top:10px">
+      <div><label class="small">Recency λ = <b id="lamV">0</b> (0 = all likes count the same)</label><input type="range" id="lam" min="0" max="0.5" step="0.05" value="0" style="width:100%">
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="divers"> diversify: at most one movie per main genre</label>
+        <h4 style="margin-top:10px">Profile</h4><div id="pfBars"></div></div>
+      <div><h4>Top-5 recommendations</h4><ol id="pfRecs" style="padding-left:20px;margin:0"></ol></div>
+    </div>
+  </div>
+</section>
+
+<section class="chap" id="ranking" data-title="Ranking & explanations">
+  <div class="sec-head"><div><div class="secnum">Section 7</div><h2>From scores to a top-N list — with explanations</h2></div></div>
+  <ol><li><b>Score</b> every candidate: cosine(profile, item).</li><li><b>Filter</b> what was seen, is unavailable or breaks rules.</li><li><b>Re-rank</b> for diversity and break ties (freshness, popularity).</li><li>Keep the <b>top-N</b> and attach an <b>explanation</b>.</li></ol>
+  <div class="callout green"><b>Explanations come for free</b><br>“Because you watched <i>Toy Story</i>” — the most similar liked item, or the features that contributed most (pixar, fun, animation). Explanations build trust and support transparency duties under the EU Digital Services Act.</div>
+</section>
+
+<section class="chap" id="eval" data-title="Evaluation">
+  <div class="sec-head"><div><div class="secnum">Section 8</div><h2>Evaluating content-based: accuracy and coverage</h2></div></div>
+  <p>Same protocol as Lab 1.2: hide each user's last 20 %, recommend 10 unseen movies, average over users. New: <b>HitRate@K</b> (at least one hit?) and <b>coverage</b> (how many different items are ever shown).</p>
+  <div class="tablewrap"><table>
+    <tr><th>Model (Lab 2.2, MovieLens)</th><th>Precision@10</th><th>Recall@10</th><th>Coverage</th></tr>
+    <tr><td>Random</td><td>0.002</td><td>0.001</td><td>–</td></tr>
+    <tr><td>Popularity</td><td><b>0.061</b></td><td><b>0.049</b></td><td>90</td></tr>
+    <tr><td>Content-based (genres + tags TF-IDF)</td><td>0.004</td><td>0.006</td><td><b>1,071</b></td></tr>
+    <tr><td>Content-based, movies with ≥ 20 ratings</td><td>0.015</td><td>0.011</td><td>502</td></tr>
+    <tr><td>Hybrid: content × log(1 + likes)</td><td>0.030</td><td>0.024</td><td>311</td></tr>
+  </table></div>
+  <div class="callout"><b>How to read this</b><br>The hidden test movies are mostly popular, so offline tests <b>favour popularity</b>. Content-based shows <b>12× more</b> different movies, gives everybody a personal list and can recommend new items. A simple hybrid already recovers half of the accuracy — Chapters 3–5 go further.</div>
+</section>
+
+<section class="chap" id="embeddings" data-title="Embeddings">
+  <div class="sec-head"><div><div class="secnum">Section 9</div><h2>From words to meaning: embeddings</h2></div></div>
+  <p>TF-IDF treats “film” and “movie” as unrelated columns. <b>Embeddings</b> (Word2Vec, GloVe, BERT, Sentence-BERT) learn dense vectors where words and sentences with similar meaning are close. Contextual models give “bank” a different vector near a river and at work.</p>
+  <div class="widget"><div class="wtitle">Keyword search vs. semantic search (toy example)</div>
+    <div class="btnrow" id="semQ"></div>
+    <div class="grid2" style="margin-top:10px"><div class="card"><h4>Keyword match</h4><ol id="semKw" style="padding-left:20px;margin:0"></ol></div><div class="card"><h4>Semantic (embedding) match</h4><ol id="semEm" style="padding-left:20px;margin:0"></ol></div></div>
+    <p class="small">The semantic scores here are hand-made for illustration; in practice they come from a model such as <code>all-MiniLM-L6-v2</code>.</p>
+  </div>
+  <pre><code data-hl="py">from sentence_transformers import SentenceTransformer
+model = SentenceTransformer("all-MiniLM-L6-v2")
+E = model.encode(movies["plot"].tolist(), normalize_embeddings=True)
+scores = E @ model.encode(["a lonely robot cleans up the earth"], normalize_embeddings=True)[0]</code></pre>
+</section>
+
+<section class="chap" id="coldstart" data-title="New items & richer content">
+  <div class="sec-head"><div><div class="secnum">Section 10</div><h2>New items, multimodal content and knowledge graphs</h2></div></div>
+  <div class="grid3">
+    <div class="card"><span class="tag green">strength</span><h4>Item cold start</h4><p>A new movie has no ratings, but it has a description → vector → similar to Interstellar → shown to Interstellar fans on day one.</p></div>
+    <div class="card"><span class="tag blue">richer</span><h4>Multimodal</h4><p>Plot + poster + trailer, or audio + lyrics: one vector per modality, fused into one.</p></div>
+    <div class="card"><span class="tag purple">richer</span><h4>Knowledge graphs</h4><p>Items linked by facts (same director, same genre); graph neural networks learn from the links.</p></div>
+  </div>
+  <p style="margin-top:12px">No good metadata? Pre-trained models and LLMs can <b>write or enrich</b> descriptions, genres and keywords before embedding them.</p>
+</section>
+
+<section class="chap" id="limits" data-title="Strengths & limits">
+  <div class="sec-head"><div><div class="secnum">Section 11</div><h2>Strengths and limits</h2></div></div>
+  <div class="widget"><div class="wtitle">Strength or limit?</div><div id="sortSL"></div></div>
+</section>
+
+<section class="chap" id="lab21" data-title="Lab 2.1: Movie similarity">
+  <div class="sec-head"><div><div class="secnum">Lab 2.1</div><h2>Lab 2.1: Movie Similarity — Genres vs. TF-IDF</h2></div></div>
+  <p><b>Goal:</b> represent every MovieLens movie as a vector and find the movies most similar to <i>Toy Story</i> — with genres (Jaccard), then with genres + tags (TF-IDF + cosine). About 40 minutes.</p>
+  <p>Notebook, results sheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter2/labs/lab2.1_movie_similarity" target="_blank" rel="noopener">chapter2/labs/lab2.1_movie_similarity</a></p>
+</section>
+
+<section class="chap" id="lab22" data-title="Lab 2.2: CB recommender">
+  <div class="sec-head"><div><div class="secnum">Lab 2.2</div><h2>Lab 2.2: Build and Evaluate a Content-Based Recommender</h2></div></div>
+  <p><b>Goal:</b> personal top-10 lists from TF-IDF profiles, compared with the popularity baseline of Lab 1.2 — accuracy and coverage. About 45 minutes.</p>
+  <pre><code data-hl="py">def profile(user):
+    rows = [row_of[m] for m in liked_train[user]]
+    return np.asarray(X[rows].mean(axis=0)).ravel()
+
+scores = X @ profile(user)          # cosine, because X is L2-normalised</code></pre>
+  <p>Notebook, results sheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter2/labs/lab2.2_content_based_recommender" target="_blank" rel="noopener">chapter2/labs/lab2.2_content_based_recommender</a></p>
+</section>
+
+<section class="chap" id="links" data-title="Real-world links">
+  <div class="sec-head"><div><div class="secnum">Section 12</div><h2>Explore further</h2></div></div>
+  <div class="links">
+    <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction" target="_blank" rel="noopener"><b>scikit-learn</b><span>Text feature extraction: Bag-of-Words and TF-IDF</span></a>
+    <a href="https://www.sbert.net/" target="_blank" rel="noopener"><b>Sentence-Transformers</b><span>Sentence embeddings and semantic search</span></a>
+    <a href="https://help.netflix.com/en/node/100639" target="_blank" rel="noopener"><b>Netflix</b><span>Title information (genres, cast) as recommendation input</span></a>
+    <a href="https://www.spotify.com/uk/safetyandprivacy/understanding-recommendations" target="_blank" rel="noopener"><b>Spotify</b><span>How content and editors shape recommendations</span></a>
+    <a href="https://grouplens.org/datasets/movielens/" target="_blank" rel="noopener"><b>MovieLens</b><span>The dataset with genres and user tags</span></a>
+    <a href="https://developers.google.com/machine-learning/recommendation/content-based/basics" target="_blank" rel="noopener"><b>Google ML course</b><span>Content-based filtering basics</span></a>
+  </div>
+</section>
+
+<section class="chap" id="quiz" data-title="Self-check quiz">
+  <div class="sec-head"><div><div class="secnum">Section 13</div><h2>Self-check quiz</h2></div></div>
+  <div id="quizBox"></div>
+</section>
+</main></div>
+
+<footer class="foot">Recommender Systems · Prof. Dr. Mehrdad Jalali · SRH University of Applied Sciences Heidelberg · Course repository: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems" target="_blank" rel="noopener">github.com/MehrdadJalali-AI/RecommenderSystems</a></footer>
+<script>// ---------- shared helpers for all chapter pages ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// theme
+(function () {
+  const saved = store.get('rs-theme', null);
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  const b = $('#themeBtn');
+  if (!b) return;
+  const label = () => {
+    const t = document.documentElement.getAttribute('data-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    b.textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+  };
+  label();
+  b.onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const nxt = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nxt);
+    store.set('rs-theme', nxt); label();
+  };
+})();
+
+// TOC, scroll spy, progress, "mark as understood"
+(function () {
+  const toc = $('#tocList'); const secs = $$('section.chap');
+  const key = 'rs-done-' + (document.body.dataset.chapter || 'x');
+  const done = new Set(store.get(key, []));
+  secs.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id; a.innerHTML = '<span class="dot"></span>' + esc(s.dataset.title || s.id);
+    if (done.has(s.id)) a.classList.add('done');
+    toc && toc.appendChild(a);
+    const head = s.querySelector('.sec-head');
+    if (head) {
+      const b = document.createElement('button'); b.className = 'donebtn';
+      const paint = () => { b.classList.toggle('on', done.has(s.id)); b.textContent = done.has(s.id) ? '✓ Understood' : 'Mark as understood'; a.classList.toggle('done', done.has(s.id)); updCount(); };
+      b.onclick = () => { done.has(s.id) ? done.delete(s.id) : done.add(s.id); store.set(key, [...done]); paint(); };
+      head.appendChild(b); setTimeout(paint);
+    }
+  });
+  function updCount() { const c = $('#doneCount'); if (c) c.textContent = done.size + ' / ' + secs.length + ' sections understood'; }
+  const links = toc ? $$('a', toc) : [];
+  const onScroll = () => {
+    const h = document.documentElement; const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    const bar = $('#progress'); if (bar) bar.style.width = (p * 100) + '%';
+    let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 140) cur = i; });
+    links.forEach((l, i) => l.classList.toggle('active', i === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+})();
+
+// tabs: <div class="tabs" data-group="x"><button data-tab="a">..</button></div> + <div class="tabpanel" data-group="x" data-tab="a">
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tabs button'); if (!b) return;
+  const g = b.parentElement.dataset.group;
+  $$('.tabs[data-group="' + g + '"] button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.tabpanel[data-group="' + g + '"]').forEach(p => p.classList.toggle('on', p.dataset.tab === b.dataset.tab));
+});
+
+// copy buttons on code
+function addCopy(root = document) {
+  $$('pre', root).forEach(p => {
+    if (p.querySelector('.copy')) return;
+    const b = document.createElement('button'); b.className = 'copy'; b.textContent = 'Copy';
+    b.onclick = () => { const t = p.querySelector('code') ? p.querySelector('code').innerText : p.innerText.replace(/Copy$/, ''); navigator.clipboard && navigator.clipboard.writeText(t); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); };
+    p.appendChild(b);
+  });
+}
+addCopy();
+
+// quiz engine: renderQuiz('#el', [{q, opts:[...], a: idx, why}])
+function renderQuiz(sel, items) {
+  const root = $(sel); if (!root) return; root.classList.add('quiz');
+  let right = 0, answered = 0;
+  const sc = document.createElement('p'); sc.className = 'score';
+  const upd = () => sc.textContent = `Score: ${right} / ${items.length}` + (answered === items.length ? (right === items.length ? ' — perfect! 🎉' : ' — review the explanations and try again.') : '');
+  items.forEach((it, qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<p>${qi + 1}. ${it.q}</p><div class="opts"></div><div class="why">💡 ${it.why}</div>`;
+    const o = d.querySelector('.opts');
+    it.opts.forEach((t, i) => {
+      const b = document.createElement('button'); b.innerHTML = t;
+      b.onclick = () => {
+        if (d.classList.contains('answered')) return;
+        d.classList.add('answered'); answered++;
+        if (i === it.a) { b.classList.add('right'); right++; } else { b.classList.add('wrong'); o.children[it.a].classList.add('right'); }
+        upd();
+      };
+      o.appendChild(b);
+    });
+    root.appendChild(d);
+  });
+  const r = document.createElement('button'); r.className = 'btn'; r.textContent = '↺ Reset quiz';
+  r.onclick = () => { root.innerHTML = ''; renderQuiz(sel, items); };
+  root.appendChild(sc); root.appendChild(r); upd();
+}
+
+// sorter engine (click a chip, then click a bucket — or drag): makeSorter('#el', cats:[{id,label}], items:[{t, c, why?}])
+function makeSorter(sel, cats, items) {
+  const root = $(sel); if (!root) return;
+  root.innerHTML = `<div class="pool small">Click an item, then click the box it belongs to (or drag it).</div><div class="sorter"></div><div class="btnrow"><button class="btn primary chk">Check answers</button><button class="btn rst">Reset</button></div><div class="feedback"></div>`;
+  const pool = $('.pool', root), sorter = $('.sorter', root), fb = $('.feedback', root);
+  let selected = null;
+  const shuffled = items.map((x, i) => ({ ...x, i })).sort(() => Math.random() - .5);
+  shuffled.forEach(it => {
+    const c = document.createElement('span'); c.className = 'chip'; c.textContent = it.t; c.draggable = true; c.dataset.c = it.c; c.dataset.i = it.i;
+    if (it.why) c.title = it.why;
+    c.onclick = e => { e.stopPropagation(); $$('.chip', root).forEach(x => x.classList.remove('sel')); selected = c; c.classList.add('sel'); };
+    c.ondragstart = ev => { selected = c; ev.dataTransfer.setData('text', it.i); };
+    pool.appendChild(c);
+  });
+  cats.forEach(cat => {
+    const b = document.createElement('div'); b.className = 'bucket'; b.dataset.id = cat.id; b.innerHTML = `<h5>${cat.label}</h5>`;
+    const drop = () => { if (selected) { b.appendChild(selected); selected.classList.remove('sel', 'right', 'wrong'); selected = null; } };
+    b.onclick = drop;
+    b.ondragover = e => { e.preventDefault(); b.classList.add('over'); };
+    b.ondragleave = () => b.classList.remove('over');
+    b.ondrop = e => { e.preventDefault(); b.classList.remove('over'); drop(); };
+    sorter.appendChild(b);
+  });
+  pool.onclick = () => { if (selected) { pool.appendChild(selected); selected.classList.remove('sel'); selected = null; } };
+  $('.chk', root).onclick = () => {
+    let ok = 0, placed = 0;
+    $$('.bucket .chip', root).forEach(c => { placed++; const good = c.parentElement.dataset.id === c.dataset.c; c.classList.toggle('right', good); c.classList.toggle('wrong', !good); if (good) ok++; });
+    fb.className = 'feedback show ' + (ok === items.length ? 'ok' : 'info');
+    fb.textContent = ok === items.length ? `All ${ok} correct — well done!` : `${ok} of ${items.length} correct (${items.length - placed} not placed yet). Red items are in the wrong box — hover them for a hint.`;
+  };
+  $('.rst', root).onclick = () => makeSorter(sel, cats, items);
+}
+
+// tiny syntax highlighter for python / sql / yaml snippets marked data-hl
+function hl(code, lang) {
+  let s = esc(code);
+  if (lang === 'py' || lang === 'sql') {
+    s = s.replace(/(#.*|--.*)$/gm, '<span class="c-c">$1</span>');
+    s = s.replace(/(&quot;.*?&quot;|'[^'\n]*')/g, '<span class="c-s">$1</span>');
+    const kw = lang === 'py' ? 'def|return|import|from|as|for|in|if|else|try|except|with|lambda|True|False|None|print' : 'SELECT|FROM|WHERE|GROUP BY|ORDER BY|JOIN|LEFT JOIN|ON|AS|WITH|SUM|COUNT|AND|OR|MATCH|RETURN|PREFIX';
+    s = s.replace(new RegExp('\\b(' + kw + ')\\b', 'g'), '<span class="c-k">$1</span>');
+  } else if (lang === 'yaml') {
+    s = s.replace(/(#.*)$/gm, '<span class="c-c">$1</span>').replace(/^(\s*-?\s*)([\w_]+):/gm, '$1<span class="c-k">$2</span>:');
+  }
+  return s;
+}
+$$('pre code[data-hl]').forEach(c => { c.innerHTML = hl(c.textContent, c.dataset.hl); });
+</script>
+<script>
+// ================= Chapter 2 widgets =================
+// ---- pipeline
+(function () {
+  const T = [
+    ['Features', 'Toy Story: genres <i>Adventure, Animation, Children, Comedy, Fantasy</i>; user tags <i>pixar, fun</i>; plus plot, cast, poster.'],
+    ['Vectors', 'One number per feature: one-hot genres, scaled year, TF-IDF weights for words — e.g. <code>pixar 0.84 · fun 0.40 · animation 0.18</code>.'],
+    ['Profile', 'Ben liked Toy Story, Up and Coco → the average of their vectors is high on <b>pixar</b> and <b>animation</b>.'],
+    ['Similarity', 'cosine(Ben’s profile, every movie): Cars 0.91, Ratatouille 0.88, … Heat 0.02.'],
+    ['Rank & explain', 'Remove what Ben has seen, keep the top-N, add “Because you liked <i>Toy Story</i>”.']];
+  const show = i => { $$('#pipeFlow .step').forEach(s => s.classList.toggle('on', +s.dataset.i === i)); $('#pipeOut').innerHTML = `<h4>${i + 1} · ${T[i][0]}</h4><p>${T[i][1]}</p>`; };
+  $$('#pipeFlow .step').forEach(s => s.onclick = () => show(+s.dataset.i)); show(0);
+})();
+
+// ---- genre one-hot + jaccard
+(function () {
+  const G = ['Action', 'Adventure', 'Animation', 'Children', 'Comedy', 'Crime', 'Drama', 'Sci-Fi', 'Thriller'];
+  const M = [['Toy Story', ['Adventure', 'Animation', 'Children', 'Comedy']], ['Up', ['Adventure', 'Animation', 'Children', 'Drama']], ['The Matrix', ['Action', 'Sci-Fi', 'Thriller']],
+    ['Heat', ['Action', 'Crime', 'Drama', 'Thriller']], ['Interstellar', ['Drama', 'Sci-Fi']], ['Pulp Fiction', ['Comedy', 'Crime', 'Drama', 'Thriller']]];
+  const sel = new Set(['Animation', 'Comedy']);
+  function draw() {
+    $('#gnBtns').innerHTML = G.map(g => `<button class="btn ${sel.has(g) ? 'sel' : ''}" data-g="${g}">${g}</button>`).join('');
+    $$('#gnBtns button').forEach(b => b.onclick = () => { sel.has(b.dataset.g) ? sel.delete(b.dataset.g) : sel.add(b.dataset.g); draw(); });
+    const jac = s => { const a = new Set(s); const inter = [...sel].filter(x => a.has(x)).length; const uni = new Set([...sel, ...a]).size; return uni ? inter / uni : 0; };
+    const rows = M.map(m => [m[0], m[1], jac(m[1])]).sort((a, b) => b[2] - a[2]);
+    const cell = v => `<td style="text-align:center;background:${v ? 'var(--green-soft)' : 'transparent'};color:${v ? 'var(--green)' : 'var(--muted)'};font-weight:${v ? 700 : 400}">${v}</td>`;
+    $('#gnTbl').innerHTML = `<tr><th>Movie</th>${G.map(g => `<th style="font-size:.75rem">${g}</th>`).join('')}<th>Jaccard</th></tr>` +
+      `<tr style="background:var(--accent-soft)"><td><b>your movie</b></td>${G.map(g => cell(sel.has(g) ? 1 : 0)).join('')}<td>–</td></tr>` +
+      rows.map(r => `<tr><td>${r[0]}</td>${G.map(g => cell(r[1].includes(g) ? 1 : 0)).join('')}<td><b>${r[2].toFixed(2)}</b></td></tr>`).join('');
+    const top = rows.filter(r => Math.abs(r[2] - rows[0][2]) < 1e-9);
+    $('#gnNote').textContent = top.length > 1 && rows[0][2] > 0 ? `${top.length} movies tie at ${rows[0][2].toFixed(2)} — genres alone cannot decide between them.` : '';
+  }
+  draw();
+})();
+
+// ---- TF-IDF calculator
+(function () {
+  const STOP = new Set('a an the and or of to in on with for is are was by at as it its from this that be into their his her they he she we you'.split(' '));
+  const init = [['Toy Story', 'toys come to life in a fun pixar adventure'], ['A Bug’s Life', 'a fun pixar adventure with ants'], ['Heat', 'a cop hunts a crew of bank robbers'], ['The Town', 'bank robbers plan one last job while a cop closes in']];
+  $('#tfInputs').innerHTML = init.map((d, i) => `<div><label class="small"><b>${d[0]}</b></label><textarea id="tf${i}" rows="2" style="width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--surface);color:var(--ink)">${d[1]}</textarea></div>`).join('');
+  function run() {
+    const docs = init.map((d, i) => $('#tf' + i).value.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w)));
+    const N = docs.length, df = {};
+    docs.forEach(d => new Set(d).forEach(w => df[w] = (df[w] || 0) + 1));
+    const vecs = docs.map(d => { const tf = {}; d.forEach(w => tf[w] = (tf[w] || 0) + 1); const v = {}; Object.keys(tf).forEach(w => v[w] = tf[w] * Math.log(N / df[w])); return v; });
+    const norm = v => Math.sqrt(Object.values(v).reduce((s, x) => s + x * x, 0)) || 1;
+    $('#tfTop').innerHTML = vecs.map((v, i) => `<p><b>${init[i][0]}</b>: ` + Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([w, x]) => `<span class="tag ${x > 0 ? 'green' : ''}">${w} ${(x / norm(v)).toFixed(2)}</span>`).join(' ') + '</p>').join('');
+    const cos = (a, b) => Object.keys(a).reduce((s, w) => s + a[w] * (b[w] || 0), 0) / (norm(a) * norm(b));
+    $('#tfSim').innerHTML = '<tr><th></th>' + init.map(d => `<th style="font-size:.78rem">${d[0]}</th>`).join('') + '</tr>' + vecs.map((a, i) => `<tr><th style="font-size:.78rem;text-align:left">${init[i][0]}</th>` + vecs.map((b, j) => { const c = i === j ? 1 : cos(a, b); return `<td style="text-align:center;background:rgba(33,121,79,${c * 0.5})">${c.toFixed(2)}</td>`; }).join('') + '</tr>').join('');
+  }
+  $('#tfRun').onclick = run; run();
+})();
+
+// ---- vectors: cosine vs euclidean
+(function () {
+  const ids = ['ax', 'ay', 'bx', 'by'];
+  function upd() {
+    const [ax, ay, bx, by] = ids.map(i => +$('#' + i).value);
+    ids.forEach(i => $('#' + i + 'v').textContent = $('#' + i).value);
+    const na = Math.hypot(ax, ay), nb = Math.hypot(bx, by);
+    $('#cosV').textContent = na && nb ? ((ax * bx + ay * by) / (na * nb)).toFixed(2) : '–';
+    $('#eucV').textContent = Math.hypot(ax - bx, ay - by).toFixed(2);
+    const s = 44, o = 20, H = 240;
+    $('#vecSvg').innerHTML = `<line x1="${o}" y1="${H}" x2="255" y2="${H}" stroke="currentColor" opacity=".3"/><line x1="${o}" y1="${H}" x2="${o}" y2="5" stroke="currentColor" opacity=".3"/>` +
+      `<line x1="${o}" y1="${H}" x2="${o + ax * s}" y2="${H - ay * s}" stroke="#21794f" stroke-width="4"/><text x="${o + ax * s + 4}" y="${H - ay * s}" fill="#21794f" font-weight="700" font-size="13">A</text>` +
+      `<line x1="${o}" y1="${H}" x2="${o + bx * s}" y2="${H - by * s}" stroke="#c9471a" stroke-width="4"/><text x="${o + bx * s + 4}" y="${H - by * s}" fill="#c9471a" font-weight="700" font-size="13">B</text>`;
+  }
+  ids.forEach(i => $('#' + i).oninput = upd); upd();
+})();
+
+// ---- profile builder
+(function () {
+  const F = ['pixar', 'animation', 'sci-fi', 'space', 'crime', 'drama', 'romance', 'comedy'];
+  const M = [
+    ['Toy Story', { pixar: 1, animation: 1, comedy: 0.6 }, 'animation'], ['Up', { pixar: 1, animation: 1, drama: 0.5 }, 'animation'], ['Coco', { pixar: 1, animation: 1, drama: 0.4 }, 'animation'],
+    ['Cars', { pixar: 1, animation: 1, comedy: 0.5 }, 'animation'], ['Ratatouille', { pixar: 1, animation: 1, comedy: 0.6 }, 'animation'], ['Shrek', { animation: 1, comedy: 1 }, 'animation'],
+    ['Interstellar', { 'sci-fi': 1, space: 1, drama: 0.6 }, 'sci-fi'], ['Arrival', { 'sci-fi': 1, drama: 0.7 }, 'sci-fi'], ['Gravity', { 'sci-fi': 0.8, space: 1, drama: 0.4 }, 'sci-fi'], ['The Martian', { 'sci-fi': 1, space: 1, comedy: 0.3 }, 'sci-fi'], ['WALL·E', { pixar: 1, animation: 1, 'sci-fi': 0.7, space: 0.6 }, 'animation'],
+    ['Heat', { crime: 1, drama: 0.6 }, 'crime'], ['The Godfather', { crime: 1, drama: 1 }, 'crime'], ['Fargo', { crime: 1, comedy: 0.5 }, 'crime'],
+    ['Titanic', { romance: 1, drama: 1 }, 'drama'], ['La La Land', { romance: 1, comedy: 0.4, drama: 0.5 }, 'drama']];
+  const liked = new Map([['Toy Story', 30], ['Interstellar', 2]]); // name -> months ago
+  const vec = m => F.map(f => m[1][f] || 0);
+  const nrm = v => { const n = Math.hypot(...v) || 1; return v.map(x => x / n); };
+  function draw() {
+    $('#pfMovies').innerHTML = M.map(m => `<span class="chip ${liked.has(m[0]) ? 'right' : ''}" data-m="${m[0]}" style="cursor:pointer">${m[0]}${liked.has(m[0]) ? ` · ${liked.get(m[0])} mo ago` : ''}</span>`).join('');
+    $$('#pfMovies .chip').forEach(c => c.onclick = () => { const n = c.dataset.m; liked.has(n) ? liked.delete(n) : liked.set(n, [1, 2, 6, 12, 24][liked.size % 5]); draw(); });
+    const lam = +$('#lam').value; $('#lamV').textContent = lam;
+    let prof = F.map(() => 0), wsum = 0;
+    liked.forEach((age, name) => { const m = M.find(x => x[0] === name); const w = Math.exp(-lam * age); nrm(vec(m)).forEach((x, i) => prof[i] += w * x); wsum += w; });
+    prof = prof.map(x => wsum ? x / wsum : 0);
+    const mx = Math.max(...prof, 0.0001);
+    $('#pfBars').innerHTML = F.map((f, i) => `<div style="display:flex;gap:8px;align-items:center;margin:2px 0"><span class="small" style="width:76px">${f}</span><div class="meter" style="flex:1"><div style="width:${100 * prof[i] / mx}%"></div></div><span class="small" style="width:34px">${prof[i].toFixed(2)}</span></div>`).join('');
+    if (!liked.size) { $('#pfRecs').innerHTML = '<li class="small">no likes → no profile (user cold start)</li>'; return; }
+    const pn = nrm(prof);
+    let cand = M.filter(m => !liked.has(m[0])).map(m => { const v = nrm(vec(m)); const s = v.reduce((a, x, i) => a + x * pn[i], 0);
+      let best = null, bs = -1; liked.forEach((_, n) => { const lv = nrm(vec(M.find(x => x[0] === n))); const c = lv.reduce((a, x, i) => a + x * v[i], 0); if (c > bs) { bs = c; best = n; } });
+      return [m[0], s, best, m[2]]; }).sort((a, b) => b[1] - a[1]);
+    if ($('#divers').checked) { const used = new Set(), out = [], rest = []; cand.forEach(c => { if (!used.has(c[3])) { used.add(c[3]); out.push(c); } else rest.push(c); }); cand = out.concat(rest); }
+    $('#pfRecs').innerHTML = cand.slice(0, 5).map(c => `<li><b>${c[0]}</b> <span class="small">score ${c[1].toFixed(2)} · because you liked <i>${c[2]}</i></span></li>`).join('');
+  }
+  $('#lam').oninput = draw; $('#divers').onchange = draw; draw();
+})();
+
+// ---- keyword vs semantic
+(function () {
+  const Q = {
+    'a lonely robot cleans up the earth': { kw: ['— no title or tag in our toy catalog contains these words —'], em: ['WALL·E (0.71)', 'Interstellar (0.32)', 'The Martian (0.29)'] },
+    'a heist that goes wrong': { kw: ['Heist (title match)'], em: ['Heat (0.64)', 'Reservoir Dogs (0.61)', 'Inside Man (0.58)'] },
+    'feel-good film about family': { kw: ['— “feel-good” is not a tag in our toy catalog —'], em: ['Coco (0.66)', 'Up (0.59)', 'Little Miss Sunshine (0.57)'] }
+  };
+  let cur = Object.keys(Q)[0];
+  function draw() {
+    $('#semQ').innerHTML = Object.keys(Q).map(q => `<button class="btn ${q === cur ? 'sel' : ''}" data-q="${q}">“${q}”</button>`).join('');
+    $$('#semQ button').forEach(b => b.onclick = () => { cur = b.dataset.q; draw(); });
+    $('#semKw').innerHTML = Q[cur].kw.map(x => `<li>${x}</li>`).join(''); $('#semEm').innerHTML = Q[cur].em.map(x => `<li>${x}</li>`).join('');
+  }
+  draw();
+})();
+
+makeSorter('#sortSL', [{ id: 's', label: '👍 Strength of content-based' }, { id: 'l', label: '⚠️ Limit of content-based' }], [
+  { t: 'works without other users', c: 's' }, { t: 'recommends brand-new items', c: 's' }, { t: '“because you liked …” explanations', c: 's' }, { t: 'serves niche tastes', c: 's' },
+  { t: 'more of the same (filter bubble)', c: 'l' }, { t: 'only as good as the item features', c: 'l' }, { t: 'cannot tell a good film from a bad one with the same tags', c: 'l' }, { t: 'new users have no profile', c: 'l', why: 'user cold start is not solved by content' }]);
+
+renderQuiz('#quizBox', [
+  { q: 'What does a content-based recommender compare?', opts: ['Users with other users', 'Item features with the user’s profile', 'Prices of items', 'Only popularity counts'], a: 1, why: 'The profile is built from the features of liked items and compared with every item.' },
+  { q: 'Why does TF-IDF give “pixar” a high weight for Toy Story?', opts: ['It is a long word', 'It is frequent in Toy Story but rare across all movies', 'It appears in every movie', 'It is a genre'], a: 1, why: 'TF × IDF: frequent here, rare elsewhere = important.' },
+  { q: 'A = (2, 1) and B = (4, 2). Cosine similarity?', opts: ['0.5', '1.0', '0', '2.0'], a: 1, why: 'B points in exactly the same direction as A; cosine ignores length.' },
+  { q: 'Jaccard of {Action, Drama} and {Drama, Romance}?', opts: ['0.33', '0.5', '0.67', '1.0'], a: 0, why: '1 shared genre ÷ 3 genres in total = 0.33.' },
+  { q: 'How is the simplest user profile built?', opts: ['The vector of the most popular movie', 'The average vector of the movies the user liked', 'A random vector', 'The user’s age and country'], a: 1, why: 'Profile = mean of liked item vectors; it lives in the same space as the items.' },
+  { q: 'A user read politics last year and sports this week. What helps the profile?', opts: ['Popularity', 'Time decay (recent likes weigh more)', 'Removing stop words', 'Jaccard'], a: 1, why: 'weight = e^(−λ · age) lets recent interests dominate.' },
+  { q: 'In Lab 2.2, content-based had lower Precision@10 than popularity. What is its advantage?', opts: ['It is faster', 'Much higher coverage and personal lists', 'It needs no data', 'Higher recall'], a: 1, why: '1,071 different movies vs 90 — and new items plus explanations.' },
+  { q: 'Which problem does content-based solve well?', opts: ['New-user cold start', 'New-item cold start', 'Filter bubbles', 'Popularity bias in evaluation'], a: 1, why: 'A new item only needs a description to get a vector.' },
+  { q: 'Why can “film” and “movie” match with embeddings but not with TF-IDF?', opts: ['Embeddings count letters', 'Embeddings place words with similar meaning close together', 'TF-IDF removes them as stop words', 'They are synonyms in Python'], a: 1, why: 'TF-IDF columns are independent; embeddings learn meaning from context.' }
+]);
+
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 0); }
+</script>
+</body></html>

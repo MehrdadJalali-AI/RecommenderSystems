@@ -9,7 +9,7 @@ Open these in your browser. Each page explains the chapter's concepts with examp
 | Chapter | Topic | Open |
 |---|---|---|
 | 1 | Introduction to Recommender Systems | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter1_Introduction.html) |
-| 2 | Content-Based Recommendation | *coming soon* |
+| 2 | Content-Based Recommendation | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter2_ContentBased.html) |
 | 3 | Memory-Based Collaborative Filtering | *coming soon* |
 | 4 | Model-Based Collaborative Filtering | *coming soon* |
 | 5 | Hybrid, Production & Emerging Recommender Systems | *coming soon* |
@@ -25,6 +25,7 @@ Hands-on labs with notebooks and worksheets.
 | Chapter | Topic | Open |
 |---|---|---|
 | 1 | Introduction — Labs 1.1–1.2 | [chapter1/](chapter1/) |
+| 2 | Content-Based Recommendation — Labs 2.1–2.2 | [chapter2/](chapter2/) |
 
 ## Dataset
 
@@ -33,7 +34,7 @@ F. Maxwell Harper and Joseph A. Konstan. 2015. *The MovieLens Datasets: History 
 
 ## Requirements
 
-Python ≥ 3.10 with pandas, numpy, scikit-learn and jupyter:
+Python ≥ 3.10 with pandas, numpy, scikit-learn and jupyter (optional: sentence-transformers for embeddings):
 
 ```bash
 pip install -r requirements.txt
@@ -44,9 +45,10 @@ Every notebook also runs on **Google Colab** (it downloads the data from this re
 ## Repository layout
 
 ```
-chapter1/          Chapter 1 labs (new structure)
+chapter1/          Chapter 1 labs
+chapter2/          Chapter 2 labs
 interactive/       interactive study guides (GitHub Pages)
 Datasets/          MovieLens ml-latest-small
-chapter_02_… 05_…  previous notebooks — will be moved into chapter2/ … chapter5/ step by step
-archive/           older stand-alone notebooks, kept for reference
+chapter_03_… 05_…  previous notebooks — will be moved into chapter3/ … chapter5/ step by step
+archive/           older notebooks (incl. the previous chapter_02_content_based), kept for reference
 ```
