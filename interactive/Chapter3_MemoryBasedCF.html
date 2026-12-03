@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ch3 · Memory-Based Collaborative Filtering</title>
+<style>:root{
+  --bg:#f7f5f2; --surface:#ffffff; --surface2:#f1eee9; --ink:#1f1d1a; --muted:#5f5a53; --line:#e3ded6;
+  --accent:#c9471a; --accent-soft:#fbe9e1; --blue:#1f5fa8; --blue-soft:#e6eef8; --green:#21794f; --green-soft:#e2f2ea;
+  --amber:#9a5a0f; --amber-soft:#fbf0de; --purple:#5a43a6; --purple-soft:#ece8f8; --red:#b42318; --red-soft:#fde8e6;
+  --code-bg:#1e1f24; --code-ink:#e8e6e3; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05);
+  --radius:14px; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141312; --surface:#1d1c1a; --surface2:#262421; --ink:#eeebe6; --muted:#a8a29a; --line:#35322e;
+  --accent:#f07a4a; --accent-soft:#3a2219; --blue:#7fb0ec; --blue-soft:#1a2738; --green:#6fcf9f; --green-soft:#173027;
+  --amber:#e8b062; --amber-soft:#33281a; --purple:#b3a3f0; --purple-soft:#26213a; --red:#f2877d; --red-soft:#3a1d1a;
+  --code-bg:#0f0f11; --shadow:0 1px 2px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{
+  --bg:#141312; --surface:#1d1c1a; --surface2:#262421; --ink:#eeebe6; --muted:#a8a29a; --line:#35322e;
+  --accent:#f07a4a; --accent-soft:#3a2219; --blue:#7fb0ec; --blue-soft:#1a2738; --green:#6fcf9f; --green-soft:#173027;
+  --amber:#e8b062; --amber-soft:#33281a; --purple:#b3a3f0; --purple-soft:#26213a; --red:#f2877d; --red-soft:#3a1d1a;
+  --code-bg:#0f0f11; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface2);padding:.1em .35em;border-radius:5px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+h2{font-size:1.65rem;letter-spacing:-.01em}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 20px}
+.brand{font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap}
+.chapnav{display:flex;gap:6px;overflow-x:auto;flex:1}
+.chapnav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.9rem;white-space:nowrap;border:1px solid transparent}
+.chapnav a.on{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);font-weight:600}
+.iconbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.progress{height:3px;background:var(--accent);width:0;transition:width .1s}
+.hero{max-width:1240px;margin:0 auto;padding:48px 20px 24px}
+.hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+.hero h1{font-size:clamp(1.9rem,4vw,2.8rem);letter-spacing:-.02em;margin:.2em 0 .35em}
+.hero p.lead{font-size:1.12rem;color:var(--muted);max-width:760px}
+.objectives{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.93rem}
+.objectives b{display:block;color:var(--accent);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;padding:0 20px 80px}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:.9rem}
+.toc h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.toc a{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+.toc a.active{color:var(--ink);background:var(--surface);border-left-color:var(--accent)}
+.toc a .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.toc a.done .dot{background:var(--green);border-color:var(--green)}
+section.chap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:24px;box-shadow:var(--shadow)}
+section.chap > .sec-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.secnum{color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.donebtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.donebtn.on{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h4{margin-bottom:.3em}
+.card p:last-child{margin-bottom:0}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout.green{border-color:var(--green);background:var(--green-soft)}
+.callout.blue{border-color:var(--blue);background:var(--blue-soft)}
+.callout.amber{border-color:var(--amber);background:var(--amber-soft)}
+.callout b:first-child{display:block;margin-bottom:2px}
+.analogy{display:flex;gap:12px;background:var(--purple-soft);border-radius:12px;padding:14px 16px;margin:16px 0}
+.analogy .ico{font-size:1.5rem;line-height:1}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.tag.blue{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.tag.green{background:var(--green-soft);color:var(--green);border-color:transparent}
+.tag.amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.purple{background:var(--purple-soft);color:var(--purple);border-color:transparent}
+.widget{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:18px;margin:18px 0;background:var(--bg)}
+.widget > .wtitle{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px}
+.widget > .wtitle::before{content:"▶ TRY IT";font-size:.7rem;letter-spacing:.08em;background:var(--accent);color:#fff;padding:2px 8px;border-radius:999px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:.92rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{font-family:var(--mono);font-size:.85rem;width:100%}
+label{font-size:.9rem}
+input[type=range]{accent-color:var(--accent);width:100%}
+.tablewrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface2);font-weight:600;white-space:nowrap}
+td.bad,span.bad{background:var(--red-soft);color:var(--red)}
+td.good{background:var(--green-soft);color:var(--green)}
+td.warn{background:var(--amber-soft);color:var(--amber)}
+tr.hl td{background:var(--accent-soft)}
+td[contenteditable]{outline:none;cursor:text}
+td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow:auto;font:13px/1.55 var(--mono);position:relative;margin:10px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .copy{position:absolute;top:8px;right:8px;font-size:.72rem;background:#ffffff1a;color:#ddd;border:1px solid #ffffff30;border-radius:6px;padding:2px 8px;cursor:pointer}
+.c-k{color:#f4a261}.c-s{color:#9ad59a}.c-c{color:#8b8f98;font-style:italic}.c-n{color:#82b8ff}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--muted);padding:9px 14px;cursor:pointer;font:inherit;font-size:.93rem;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tabpanel{display:none}.tabpanel.on{display:block}
+details.reveal{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+details.reveal summary{cursor:pointer;font-weight:600}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.links a{display:block;text-decoration:none;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .15s,transform .15s}
+.links a:hover{border-color:var(--accent);transform:translateY(-1px)}
+.links a b{display:block;color:var(--accent);font-size:.95rem}
+.links a span{font-size:.84rem;color:var(--muted)}
+.quiz .q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.quiz .q p{font-weight:600;margin-bottom:8px}
+.quiz .opts{display:grid;gap:6px}
+.quiz .opts button{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.93rem}
+.quiz .opts button.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.quiz .opts button.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.quiz .why{display:none;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.quiz .q.answered .why{display:block}
+.score{font-weight:700;color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0}
+.flow .step{flex:1 1 130px;background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .15s;position:relative}
+.flow .step small{display:block;color:var(--muted);font-size:.8rem}
+.flow .step.on{border-color:var(--accent);background:var(--accent-soft)}
+.flow .arrow{align-self:center;color:var(--muted)}
+.feedback{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:.92rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--green-soft);color:var(--green)}
+.feedback.no{background:var(--red-soft);color:var(--red)}
+.feedback.info{background:var(--blue-soft);color:var(--blue)}
+.meter{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter > div{height:100%;background:var(--green);transition:width .3s}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .v{font-size:1.5rem;font-weight:700}
+.kpi .l{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sorter{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.bucket{min-height:110px;border:2px dashed var(--line);border-radius:10px;padding:8px}
+.bucket h5{margin:0 0 6px;font-size:.85rem}
+.bucket.over{border-color:var(--accent);background:var(--accent-soft)}
+.chip{display:inline-block;margin:3px;padding:5px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;cursor:grab;user-select:none}
+.chip.sel{outline:2px solid var(--accent)}
+.chip.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.chip.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.pool{min-height:50px;padding:8px;border-radius:10px;background:var(--surface2);margin-bottom:10px}
+.small{font-size:.86rem;color:var(--muted)}
+.foot{max-width:1240px;margin:0 auto;padding:20px;color:var(--muted);font-size:.85rem;text-align:center}
+svg text{font-family:inherit}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+  section.chap{padding:18px}
+  .hero{padding:28px 16px 16px}
+  .layout{padding:0 16px 60px}
+  .topbar-inner{padding:8px 16px}
+}
+@media print{.topbar,.toc,.widget,.donebtn{display:none}.layout{display:block}}
+@media (max-width:700px){#doneCount{display:none}.brand{display:none}}
+
+.chapnav a.soon{opacity:.45;cursor:default}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.purple{background:var(--purple-soft);color:var(--purple);border-color:transparent}
+table.mx td,table.mx th{text-align:center;padding:6px 8px;border:1px solid var(--line)}
+td.mxc{cursor:pointer;background:var(--surface2);color:var(--muted);min-width:70px}
+td.mxc.on{background:var(--green-soft);color:var(--green);font-weight:700}
+td.mxc:hover{outline:2px solid var(--accent)}
+.prlist .chip{cursor:pointer}
+input[type=range]{accent-color:var(--accent)}
+</style></head>
+<body data-chapter="3">
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="#top">Recommender Systems</a><nav class="chapnav"><a href="Chapter1_Introduction.html">Ch 1 · Introduction</a><a href="Chapter2_ContentBased.html">Ch 2 · Content-Based</a><a href="Chapter3_MemoryBasedCF.html" class="on">Ch 3 · Memory-Based CF</a><a class="soon">Ch 4 · Model-Based CF</a><a class="soon">Ch 5 · Hybrid &amp; Production</a></nav><span class="small" id="doneCount"></span><button class="iconbtn" id="themeBtn">☾ Dark</button></div><div class="progress" id="progress"></div></div>
+<header class="hero" id="top">
+  <div class="kicker">Chapter 3 · Interactive study guide</div>
+  <h1>Memory-Based Collaborative Filtering</h1>
+  <p class="lead">Recommend what similar users liked, or items liked together with yours — without looking at a single genre or tag. Compute similarities, predict a missing rating by hand, choose neighbours, measure the error, and compare every model of the course so far.</p>
+  <div class="objectives">
+    <div><b>You will be able to</b>Explain user–user and item–item collaborative filtering</div>
+    <div><b>You will be able to</b>Compute Pearson similarity and predict a missing rating</div>
+    <div><b>You will be able to</b>Evaluate rating predictions with MAE and RMSE</div>
+    <div><b>You will be able to</b>Name the limits of memory-based CF and practical fixes</div>
+  </div>
+</header>
+<div class="layout">
+<aside class="toc"><h4>In this chapter</h4><nav id="tocList"></nav></aside>
+<main>
+
+<section class="chap" id="why" data-title="From content to the crowd">
+  <div class="sec-head"><div><div class="secnum">Section 1</div><h2>From content to the crowd</h2></div></div>
+  <p>In Chapter 2 two movies were similar if they had the <b>same features</b>. Collaborative filtering calls them similar if they have the <b>same fans</b>. For <i>Toy Story</i> on MovieLens:</p>
+  <div class="grid2">
+    <div class="card"><span class="tag blue">Chapter 2 · content</span><h4>Same features</h4><p>A Bug's Life 0.86 · Toy Story 2 0.64 · Up 0.41</p></div>
+    <div class="card"><span class="tag green">Chapter 3 · collaborative</span><h4>Same fans</h4><p>Toy Story 2 0.50 · Star Wars IV 0.47 · The Sixth Sense 0.43</p></div>
+  </div>
+  <div class="callout"><b>Core idea</b><br>Users who agreed in the past will agree in the future. The only input is the <b>user–item matrix</b>.</div>
+</section>
+
+<section class="chap" id="idea" data-title="Memory- vs model-based">
+  <div class="sec-head"><div><div class="secnum">Section 2</div><h2>Memory-based vs. model-based</h2></div></div>
+  <div class="grid2">
+    <div class="card"><span class="tag green">this chapter</span><h4>Memory-based</h4><p>Keeps the whole matrix in memory and compares rows (users) or columns (items) directly. Intuitive, no training, easy to explain — but slow and fragile on sparse data.</p></div>
+    <div class="card"><span class="tag purple">Chapter 4</span><h4>Model-based</h4><p>Learns a compact model of hidden taste factors first (matrix factorization), then predicts from it. Fast and robust to sparsity — harder to explain.</p></div>
+  </div>
+</section>
+
+<section class="chap" id="useruser" data-title="User–user CF">
+  <div class="sec-head"><div><div class="secnum">Section 3</div><h2>User–user CF: find people like you</h2></div></div>
+  <ol><li><b>Compare</b> the target user's row with every other user's row.</li><li><b>Pick</b> the k most similar users who rated the target item.</li><li><b>Predict</b> from their ratings (weighted by similarity).</li><li><b>Recommend</b> the unseen items with the highest predictions.</li></ol>
+  <div class="widget"><div class="wtitle">Choose a user — see the neighbours and what they bring</div>
+    <div class="btnrow" id="uuUsers"></div>
+    <div class="grid2" style="margin-top:10px"><div class="card"><h4>Most similar users (Pearson)</h4><div id="uuNb"></div></div><div class="card"><h4>Recommended (from the top-2 neighbours)</h4><ol id="uuRec" style="padding-left:20px;margin:0"></ol></div></div>
+  </div>
+</section>
+
+<section class="chap" id="itemitem" data-title="Item–item CF">
+  <div class="sec-head"><div><div class="secnum">Section 4</div><h2>Item–item CF: liked together</h2></div></div>
+  <p>Compare item <b>columns</b>: two movies are similar if the same users liked both. Item similarities change slowly, so they can be <b>pre-computed every night</b> — the reason Amazon (2003) and many others use item–item CF. On MovieLens, <i>The Matrix</i> and <i>Saving Private Ryan</i> have cosine 0.60: no shared genre, same audience.</p>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>User–user</th><th>Item–item</th></tr>
+    <tr><td>Compares</td><td>users (rows)</td><td>items (columns)</td></tr>
+    <tr><td>Stability</td><td>tastes change daily</td><td>item similarities change slowly</td></tr>
+    <tr><td>Pre-computing</td><td>hard</td><td>easy — nightly table</td></tr>
+    <tr><td>Explanation</td><td>“users like you …”</td><td>“because you liked X”</td></tr>
+    <tr><td>Lab 3.2 (P@10 · coverage)</td><td>0.092 · 359</td><td>0.089 · 514</td></tr>
+  </table></div>
+</section>
+
+<section class="chap" id="similarity" data-title="Cosine vs Pearson">
+  <div class="sec-head"><div><div class="secnum">Section 5</div><h2>Cosine vs. Pearson</h2></div></div>
+  <p>Cosine on raw ratings makes a <b>tough rater</b> (always 2–3 ★) and an <b>easy rater</b> (always 4–5 ★) look similar even when they disagree. <b>Pearson</b> first subtracts each user's mean, so it compares <i>ups and downs</i>.</p>
+  <div class="widget"><div class="wtitle">Two users, four movies — drag the ratings</div>
+    <div class="grid2">
+      <div id="pcSliders"></div>
+      <div><div class="kpis"><div class="kpi"><div class="v" id="pcCos">–</div><div class="l">cosine (raw)</div></div><div class="kpi"><div class="v" id="pcPe">–</div><div class="l">Pearson</div></div></div>
+      <p class="small" id="pcNote"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="chap" id="worked" data-title="Worked example">
+  <div class="sec-head"><div><div class="secnum">Section 6</div><h2>Worked example: predict Anna × Toy Story</h2></div></div>
+  <pre><code>prediction(a, i) = mean(a) + Σ sim(a, b) · (r(b, i) − mean(b)) / Σ |sim(a, b)|</code></pre>
+  <p>The sum runs over the positively similar neighbours b who rated item i. Edit any rating — similarities and the prediction update.</p>
+  <div class="widget"><div class="wtitle">The 5 × 5 example from the slides</div>
+    <div class="tablewrap"><table id="toyTbl" class="mx"></table></div>
+    <div class="kpis"><div class="kpi"><div class="v" id="toyPred">–</div><div class="l">predicted rating Anna × Toy Story</div></div><div class="kpi"><div class="v" id="toyMean">–</div><div class="l">Anna's mean</div></div></div>
+    <p class="small" id="toyCalc"></p>
+  </div>
+</section>
+
+<section class="chap" id="neighbours" data-title="Choosing neighbours">
+  <div class="sec-head"><div><div class="secnum">Section 7</div><h2>Choosing neighbours: k, overlap, trust</h2></div></div>
+  <div class="grid3">
+    <div class="card"><h4>How many (k)?</h4><p>Too few → noisy, too many → dissimilar users dilute the signal. Lab 3.1: MAE 0.718 (k = 5), 0.704 (k = 20), 0.704 (k = 50).</p></div>
+    <div class="card"><h4>How much overlap?</h4><p>Two MovieLens users share a <b>median of 4</b> movies; <b>17 %</b> of pairs share none. A similarity from 2 shared movies is mostly luck.</p></div>
+    <div class="card"><h4>Fixes</h4><p>Minimum overlap (e.g. ≥ 5) · shrinkage: sim × n/(n + 10) · use only positive similarities.</p></div>
+  </div>
+</section>
+
+<section class="chap" id="eval" data-title="Evaluation">
+  <div class="sec-head"><div><div class="secnum">Section 8</div><h2>Evaluation: ratings and rankings</h2></div></div>
+  <p><b>MAE</b> = average absolute error in stars; <b>RMSE</b> punishes big mistakes more. Ranking quality is still measured with Precision@K — a different goal.</p>
+  <div class="grid2">
+    <div class="tablewrap"><table><tr><th>Rating prediction (Lab 3.1)</th><th>MAE</th><th>RMSE</th></tr><tr><td>global mean</td><td>0.837</td><td>1.068</td></tr><tr><td>user mean</td><td>0.750</td><td>0.966</td></tr><tr><td>user–user, k = 5</td><td>0.718</td><td>0.942</td></tr><tr><td>user–user, k = 20</td><td><b>0.704</b></td><td><b>0.925</b></td></tr></table></div>
+    <div class="tablewrap"><table><tr><th>Top-10 (Lab 3.2)</th><th>P@10</th><th>coverage</th></tr><tr><td>random</td><td>0.002</td><td>4,458</td></tr><tr><td>popularity</td><td>0.061</td><td>90</td></tr><tr><td>content-based</td><td>0.004</td><td>1,071</td></tr><tr><td>item–item CF</td><td>0.089</td><td>514</td></tr><tr><td>user–user CF</td><td><b>0.092</b></td><td>359</td></tr></table></div>
+  </div>
+  <div class="widget"><div class="wtitle">MAE vs. RMSE — make one big mistake</div>
+    <p class="small">Five predictions, true rating 4 each. Move the last prediction away and watch RMSE react more than MAE.</p>
+    <input type="range" id="errSl" min="0" max="3.5" step="0.5" value="0.5" style="width:100%">
+    <div class="kpis"><div class="kpi"><div class="v" id="maeV">–</div><div class="l">MAE</div></div><div class="kpi"><div class="v" id="rmseV">–</div><div class="l">RMSE</div></div></div>
+  </div>
+</section>
+
+<section class="chap" id="challenges" data-title="Challenges & fixes">
+  <div class="sec-head"><div><div class="secnum">Section 9</div><h2>Challenges and fixes</h2></div></div>
+  <div class="widget"><div class="wtitle">Match the problem to the fix</div><div id="sortFix"></div></div>
+</section>
+
+<section class="chap" id="scale" data-title="Scaling & time">
+  <div class="sec-head"><div><div class="secnum">Section 10</div><h2>Scaling up and changing tastes</h2></div></div>
+  <div class="grid3">
+    <div class="card"><h4>Clustering</h4><p>Group users first (k-means) and search neighbours only inside the cluster.</p></div>
+    <div class="card"><h4>Pre-computation &amp; ANN</h4><p>Nightly top-k neighbour tables; approximate nearest-neighbour indexes (e.g. FAISS) for millions of items.</p></div>
+    <div class="card"><h4>Time decay</h4><p><code>w = e^(−λ·Δt)</code>: recent interactions count more; evaluate with a time-ordered split.</p></div>
+  </div>
+</section>
+
+<section class="chap" id="lab31" data-title="Lab 3.1: user–user CF">
+  <div class="sec-head"><div><div class="secnum">Lab 3.1</div><h2>Lab 3.1: User–User CF — Predicting Ratings</h2></div></div>
+  <p>Pearson by hand on the 5 × 5 example, then on MovieLens: neighbours of user 553, one prediction, MAE and RMSE against two baselines. About 45 minutes.</p>
+  <p>Notebook, results sheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter3/labs/lab3.1_user_user_cf" target="_blank" rel="noopener">chapter3/labs/lab3.1_user_user_cf</a></p>
+</section>
+
+<section class="chap" id="lab32" data-title="Lab 3.2: item–item CF">
+  <div class="sec-head"><div><div class="secnum">Lab 3.2</div><h2>Lab 3.2: Item–Item CF and the Big Comparison</h2></div></div>
+  <pre><code data-hl="py">col = np.linalg.norm(L, axis=0); col[col == 0] = 1
+Ln = L / col                          # each item column has length 1
+scores = (L[u] @ Ln.T) @ Ln           # sum of cosines to everything user u liked</code></pre>
+  <p>Notebook, results sheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter3/labs/lab3.2_item_item_cf" target="_blank" rel="noopener">chapter3/labs/lab3.2_item_item_cf</a></p>
+</section>
+
+<section class="chap" id="links" data-title="Explore further">
+  <div class="sec-head"><div><div class="secnum">Section 11</div><h2>Explore further</h2></div></div>
+  <div class="links">
+    <a href="https://www.amazon.science/the-history-of-amazons-recommendation-algorithm" target="_blank" rel="noopener"><b>Amazon Science</b><span>The history of Amazon's item-to-item recommendation algorithm</span></a>
+    <a href="https://grouplens.org/" target="_blank" rel="noopener"><b>GroupLens</b><span>The research lab behind early CF and MovieLens</span></a>
+    <a href="https://developers.google.com/machine-learning/recommendation/collaborative/basics" target="_blank" rel="noopener"><b>Google ML course</b><span>Collaborative filtering basics</span></a>
+    <a href="https://surpriselib.com/" target="_blank" rel="noopener"><b>Surprise</b><span>Python library with k-NN and matrix-factorization recommenders</span></a>
+  </div>
+</section>
+
+<section class="chap" id="quiz" data-title="Self-check quiz">
+  <div class="sec-head"><div><div class="secnum">Section 12</div><h2>Self-check quiz</h2></div></div>
+  <div id="quizBox"></div>
+</section>
+</main></div>
+
+<footer class="foot">Recommender Systems · Prof. Dr. Mehrdad Jalali · SRH University of Applied Sciences Heidelberg · Course repository: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems" target="_blank" rel="noopener">github.com/MehrdadJalali-AI/RecommenderSystems</a></footer>
+<script>// ---------- shared helpers for all chapter pages ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// theme
+(function () {
+  const saved = store.get('rs-theme', null);
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  const b = $('#themeBtn');
+  if (!b) return;
+  const label = () => {
+    const t = document.documentElement.getAttribute('data-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    b.textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+  };
+  label();
+  b.onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const nxt = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nxt);
+    store.set('rs-theme', nxt); label();
+  };
+})();
+
+// TOC, scroll spy, progress, "mark as understood"
+(function () {
+  const toc = $('#tocList'); const secs = $$('section.chap');
+  const key = 'rs-done-' + (document.body.dataset.chapter || 'x');
+  const done = new Set(store.get(key, []));
+  secs.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id; a.innerHTML = '<span class="dot"></span>' + esc(s.dataset.title || s.id);
+    if (done.has(s.id)) a.classList.add('done');
+    toc && toc.appendChild(a);
+    const head = s.querySelector('.sec-head');
+    if (head) {
+      const b = document.createElement('button'); b.className = 'donebtn';
+      const paint = () => { b.classList.toggle('on', done.has(s.id)); b.textContent = done.has(s.id) ? '✓ Understood' : 'Mark as understood'; a.classList.toggle('done', done.has(s.id)); updCount(); };
+      b.onclick = () => { done.has(s.id) ? done.delete(s.id) : done.add(s.id); store.set(key, [...done]); paint(); };
+      head.appendChild(b); setTimeout(paint);
+    }
+  });
+  function updCount() { const c = $('#doneCount'); if (c) c.textContent = done.size + ' / ' + secs.length + ' sections understood'; }
+  const links = toc ? $$('a', toc) : [];
+  const onScroll = () => {
+    const h = document.documentElement; const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    const bar = $('#progress'); if (bar) bar.style.width = (p * 100) + '%';
+    let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 140) cur = i; });
+    links.forEach((l, i) => l.classList.toggle('active', i === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+})();
+
+// tabs: <div class="tabs" data-group="x"><button data-tab="a">..</button></div> + <div class="tabpanel" data-group="x" data-tab="a">
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tabs button'); if (!b) return;
+  const g = b.parentElement.dataset.group;
+  $$('.tabs[data-group="' + g + '"] button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.tabpanel[data-group="' + g + '"]').forEach(p => p.classList.toggle('on', p.dataset.tab === b.dataset.tab));
+});
+
+// copy buttons on code
+function addCopy(root = document) {
+  $$('pre', root).forEach(p => {
+    if (p.querySelector('.copy')) return;
+    const b = document.createElement('button'); b.className = 'copy'; b.textContent = 'Copy';
+    b.onclick = () => { const t = p.querySelector('code') ? p.querySelector('code').innerText : p.innerText.replace(/Copy$/, ''); navigator.clipboard && navigator.clipboard.writeText(t); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); };
+    p.appendChild(b);
+  });
+}
+addCopy();
+
+// quiz engine: renderQuiz('#el', [{q, opts:[...], a: idx, why}])
+function renderQuiz(sel, items) {
+  const root = $(sel); if (!root) return; root.classList.add('quiz');
+  let right = 0, answered = 0;
+  const sc = document.createElement('p'); sc.className = 'score';
+  const upd = () => sc.textContent = `Score: ${right} / ${items.length}` + (answered === items.length ? (right === items.length ? ' — perfect! 🎉' : ' — review the explanations and try again.') : '');
+  items.forEach((it, qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<p>${qi + 1}. ${it.q}</p><div class="opts"></div><div class="why">💡 ${it.why}</div>`;
+    const o = d.querySelector('.opts');
+    it.opts.forEach((t, i) => {
+      const b = document.createElement('button'); b.innerHTML = t;
+      b.onclick = () => {
+        if (d.classList.contains('answered')) return;
+        d.classList.add('answered'); answered++;
+        if (i === it.a) { b.classList.add('right'); right++; } else { b.classList.add('wrong'); o.children[it.a].classList.add('right'); }
+        upd();
+      };
+      o.appendChild(b);
+    });
+    root.appendChild(d);
+  });
+  const r = document.createElement('button'); r.className = 'btn'; r.textContent = '↺ Reset quiz';
+  r.onclick = () => { root.innerHTML = ''; renderQuiz(sel, items); };
+  root.appendChild(sc); root.appendChild(r); upd();
+}
+
+// sorter engine (click a chip, then click a bucket — or drag): makeSorter('#el', cats:[{id,label}], items:[{t, c, why?}])
+function makeSorter(sel, cats, items) {
+  const root = $(sel); if (!root) return;
+  root.innerHTML = `<div class="pool small">Click an item, then click the box it belongs to (or drag it).</div><div class="sorter"></div><div class="btnrow"><button class="btn primary chk">Check answers</button><button class="btn rst">Reset</button></div><div class="feedback"></div>`;
+  const pool = $('.pool', root), sorter = $('.sorter', root), fb = $('.feedback', root);
+  let selected = null;
+  const shuffled = items.map((x, i) => ({ ...x, i })).sort(() => Math.random() - .5);
+  shuffled.forEach(it => {
+    const c = document.createElement('span'); c.className = 'chip'; c.textContent = it.t; c.draggable = true; c.dataset.c = it.c; c.dataset.i = it.i;
+    if (it.why) c.title = it.why;
+    c.onclick = e => { e.stopPropagation(); $$('.chip', root).forEach(x => x.classList.remove('sel')); selected = c; c.classList.add('sel'); };
+    c.ondragstart = ev => { selected = c; ev.dataTransfer.setData('text', it.i); };
+    pool.appendChild(c);
+  });
+  cats.forEach(cat => {
+    const b = document.createElement('div'); b.className = 'bucket'; b.dataset.id = cat.id; b.innerHTML = `<h5>${cat.label}</h5>`;
+    const drop = () => { if (selected) { b.appendChild(selected); selected.classList.remove('sel', 'right', 'wrong'); selected = null; } };
+    b.onclick = drop;
+    b.ondragover = e => { e.preventDefault(); b.classList.add('over'); };
+    b.ondragleave = () => b.classList.remove('over');
+    b.ondrop = e => { e.preventDefault(); b.classList.remove('over'); drop(); };
+    sorter.appendChild(b);
+  });
+  pool.onclick = () => { if (selected) { pool.appendChild(selected); selected.classList.remove('sel'); selected = null; } };
+  $('.chk', root).onclick = () => {
+    let ok = 0, placed = 0;
+    $$('.bucket .chip', root).forEach(c => { placed++; const good = c.parentElement.dataset.id === c.dataset.c; c.classList.toggle('right', good); c.classList.toggle('wrong', !good); if (good) ok++; });
+    fb.className = 'feedback show ' + (ok === items.length ? 'ok' : 'info');
+    fb.textContent = ok === items.length ? `All ${ok} correct — well done!` : `${ok} of ${items.length} correct (${items.length - placed} not placed yet). Red items are in the wrong box — hover them for a hint.`;
+  };
+  $('.rst', root).onclick = () => makeSorter(sel, cats, items);
+}
+
+// tiny syntax highlighter for python / sql / yaml snippets marked data-hl
+function hl(code, lang) {
+  let s = esc(code);
+  if (lang === 'py' || lang === 'sql') {
+    s = s.replace(/(#.*|--.*)$/gm, '<span class="c-c">$1</span>');
+    s = s.replace(/(&quot;.*?&quot;|'[^'\n]*')/g, '<span class="c-s">$1</span>');
+    const kw = lang === 'py' ? 'def|return|import|from|as|for|in|if|else|try|except|with|lambda|True|False|None|print' : 'SELECT|FROM|WHERE|GROUP BY|ORDER BY|JOIN|LEFT JOIN|ON|AS|WITH|SUM|COUNT|AND|OR|MATCH|RETURN|PREFIX';
+    s = s.replace(new RegExp('\\b(' + kw + ')\\b', 'g'), '<span class="c-k">$1</span>');
+  } else if (lang === 'yaml') {
+    s = s.replace(/(#.*)$/gm, '<span class="c-c">$1</span>').replace(/^(\s*-?\s*)([\w_]+):/gm, '$1<span class="c-k">$2</span>:');
+  }
+  return s;
+}
+$$('pre code[data-hl]').forEach(c => { c.innerHTML = hl(c.textContent, c.dataset.hl); });
+</script>
+<script>
+// ================= Chapter 3 widgets =================
+const TU = ['Anna', 'Ben', 'Chen', 'Dana', 'Emil'], TI = ['Inception', 'Titanic', 'Toy Story', 'The Matrix', 'Interstellar'];
+const toyR = [[5, 1, null, 4, 5], [4, 2, 2, 5, 4], [1, 5, 4, 2, 1], [5, 2, 1, 4, null], [2, 4, 5, 1, 2]];
+const mean = r => { const v = r.filter(x => x !== null); return v.reduce((a, b) => a + b, 0) / v.length; };
+function pearson(R, a, b) {
+  const ma = mean(R[a]), mb = mean(R[b]); let n = 0, da = 0, db = 0;
+  R[a].forEach((x, i) => { const y = R[b][i]; if (x !== null && y !== null) { n += (x - ma) * (y - mb); da += (x - ma) ** 2; db += (y - mb) ** 2; } });
+  return da && db ? n / Math.sqrt(da * db) : 0;
+}
+
+// ---- user-user explorer (bigger toy: 6 users x 8 movies)
+(function () {
+  const U = ['Anna', 'Ben', 'Chen', 'Dana', 'Emil', 'Fay'];
+  const M = ['Inception', 'Interstellar', 'The Matrix', 'Arrival', 'Titanic', 'The Notebook', 'Toy Story', 'Up'];
+  const R = [[5, 5, 4, null, 1, null, null, 2], [4, null, 5, 5, 2, 1, 2, null], [1, 2, null, 1, 5, 5, 4, null], [5, 4, 4, 5, null, 2, 1, 2], [2, null, 1, 2, 4, null, 5, 5], [null, 2, 1, null, 5, 4, null, 4]];
+  let cur = 0;
+  function draw() {
+    $('#uuUsers').innerHTML = U.map((u, i) => `<button class="btn ${i === cur ? 'sel' : ''}" data-i="${i}">${u}</button>`).join('');
+    $$('#uuUsers button').forEach(b => b.onclick = () => { cur = +b.dataset.i; draw(); });
+    const s = U.map((u, j) => [j, j === cur ? -9 : pearson(R, cur, j)]).filter(x => x[0] !== cur).sort((a, b) => b[1] - a[1]);
+    $('#uuNb').innerHTML = s.map(([j, v]) => `<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:50px">${U[j]}</span><div class="meter" style="flex:1"><div style="width:${Math.max(0, v) * 100}%;${v < 0 ? 'background:var(--red)' : ''}"></div></div><b class="small" style="width:44px;color:${v < 0 ? 'var(--red)' : 'inherit'}">${v.toFixed(2)}</b></div>`).join('');
+    const top = s.slice(0, 2).filter(x => x[1] > 0); const mu = mean(R[cur]);
+    const preds = M.map((m, i) => { if (R[cur][i] !== null) return null; let n = 0, d = 0; top.forEach(([j, v]) => { if (R[j][i] !== null) { n += v * (R[j][i] - mean(R[j])); d += Math.abs(v); } }); return d ? [m, mu + n / d] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
+    $('#uuRec').innerHTML = preds.length ? preds.map(p => `<li>${p[0]} <span class="small">predicted ${Math.min(5, p[1]).toFixed(2)} ★</span></li>`).join('') : '<li class="small">the neighbours rated nothing new</li>';
+  }
+  draw();
+})();
+
+// ---- cosine vs pearson
+(function () {
+  const A = [2, 3, 2, 3], B = [4, 5, 4, 5];
+  const box = $('#pcSliders');
+  box.innerHTML = ['Movie 1', 'Movie 2', 'Movie 3', 'Movie 4'].map((m, i) => `<div class="small" style="display:flex;gap:8px;align-items:center;margin:3px 0"><b style="width:60px">${m}</b>A <input type="range" min="1" max="5" value="${A[i]}" data-u="A" data-i="${i}"> B <input type="range" min="1" max="5" value="${B[i]}" data-u="B" data-i="${i}"><span class="pv" data-i="${i}"></span></div>`).join('');
+  function upd() {
+    $$('input', box).forEach(s => (s.dataset.u === 'A' ? A : B)[+s.dataset.i] = +s.value);
+    $$('.pv', box).forEach(p => p.textContent = `${A[+p.dataset.i]} / ${B[+p.dataset.i]}`);
+    const dot = A.reduce((s, x, i) => s + x * B[i], 0), cos = dot / (Math.hypot(...A) * Math.hypot(...B));
+    const ma = A.reduce((a, b) => a + b) / 4, mb = B.reduce((a, b) => a + b) / 4;
+    const x = A.map(v => v - ma), y = B.map(v => v - mb); const den = Math.hypot(...x) * Math.hypot(...y);
+    const pe = den ? x.reduce((s, v, i) => s + v * y[i], 0) / den : 0;
+    $('#pcCos').textContent = cos.toFixed(2); $('#pcPe').textContent = den ? pe.toFixed(2) : 'n/a';
+    $('#pcNote').textContent = cos > 0.9 && pe < 0.3 ? 'Cosine says “very similar”, Pearson disagrees: the users only differ in their rating scale or not at all in direction.' : 'A tough rater (2–3) and an easy rater (4–5) with the same ups and downs: Pearson = 1. Try making B go down where A goes up.';
+  }
+  $$('input', box).forEach(s => s.oninput = upd); upd();
+})();
+
+// ---- worked example (editable)
+(function () {
+  const R = toyR.map(r => r.slice());
+  function draw() {
+    const sims = TU.map((_, b) => b === 0 ? null : pearson(R, 0, b));
+    $('#toyTbl').innerHTML = '<tr><th></th>' + TI.map(i => `<th>${i}</th>`).join('') + '<th>mean</th><th>sim to Anna</th></tr>' +
+      TU.map((u, r) => `<tr><th style="text-align:right">${u}</th>` + TI.map((_, c) => r === 0 && c === 2 ? '<td style="background:var(--accent-soft);font-weight:800">?</td>' :
+        `<td><input type="number" min="1" max="5" value="${R[r][c] ?? ''}" data-r="${r}" data-c="${c}" style="width:44px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)"></td>`).join('') +
+        `<td>${mean(R[r]).toFixed(2)}</td><td style="font-weight:700;color:${sims[r] === null ? 'inherit' : sims[r] > 0 ? 'var(--green)' : 'var(--red)'}">${sims[r] === null ? '–' : sims[r].toFixed(2)}</td></tr>`).join('');
+    $$('#toyTbl input').forEach(inp => inp.onchange = () => { const v = inp.value === '' ? null : Math.max(1, Math.min(5, +inp.value)); R[+inp.dataset.r][+inp.dataset.c] = v; draw(); });
+    const ma = mean(R[0]); let n = 0, d = 0, parts = [];
+    TU.forEach((u, b) => { if (b && sims[b] > 0 && R[b][2] !== null) { n += sims[b] * (R[b][2] - mean(R[b])); d += Math.abs(sims[b]); parts.push(`${u}: ${sims[b].toFixed(2)} × (${R[b][2]} − ${mean(R[b]).toFixed(2)})`); } });
+    $('#toyMean').textContent = ma.toFixed(2);
+    $('#toyPred').textContent = d ? (ma + n / d).toFixed(2) : 'n/a';
+    $('#toyCalc').textContent = d ? `= ${ma.toFixed(2)} + [${parts.join(' + ')}] / ${d.toFixed(2)}` : 'No positively similar neighbour rated Toy Story — no prediction (fallback: Anna’s mean).';
+  }
+  draw();
+})();
+
+// ---- MAE vs RMSE
+(function () {
+  function upd() { const e = [0.5, 0.5, 0.5, 0.5, +$('#errSl').value]; $('#maeV').textContent = (e.reduce((a, b) => a + b) / 5).toFixed(2); $('#rmseV').textContent = Math.sqrt(e.reduce((a, b) => a + b * b, 0) / 5).toFixed(2); }
+  $('#errSl').oninput = upd; upd();
+})();
+
+makeSorter('#sortFix', [{ id: 'cs', label: '🆕 Cold start' }, { id: 'sp', label: '🕳 Sparsity' }, { id: 'pb', label: '📈 Popularity bias' }, { id: 'sc', label: '⚙️ Scalability' }], [
+  { t: 'content-based fallback for new movies', c: 'cs' }, { t: 'onboarding: “pick 3 movies you like”', c: 'cs' },
+  { t: 'require at least 5 shared ratings', c: 'sp' }, { t: 'shrink similarities from few overlaps', c: 'sp' },
+  { t: 'diversity in re-ranking', c: 'pb' }, { t: 'normalise scores by item popularity', c: 'pb' },
+  { t: 'pre-compute item neighbours every night', c: 'sc' }, { t: 'cluster users first (k-means)', c: 'sc' }]);
+
+renderQuiz('#quizBox', [
+  { q: 'What is the only input of collaborative filtering?', opts: ['Item descriptions', 'The user–item interaction matrix', 'Genres and tags', 'User demographics'], a: 1, why: 'CF learns from behaviour only — no item features.' },
+  { q: 'User A and B watched many of the same movies; B loved one that A has not seen. User–user CF will …', opts: ['ignore it', 'recommend it to A', 'remove it from the catalog', 'ask A to rate B'], a: 1, why: 'Similar users’ likes become recommendations.' },
+  { q: 'Why is Pearson usually preferred over raw cosine for explicit ratings?', opts: ['It is faster', 'It removes each user’s rating-scale bias', 'It works without ratings', 'It always gives positive values'], a: 1, why: 'Subtracting the mean compares ups and downs, not absolute stars.' },
+  { q: 'In the worked example, why is Anna’s prediction for Toy Story only 2.06?', opts: ['Toy Story is old', 'Her similar neighbours rated it below their own average', 'She rated it 2', 'Popularity is low'], a: 1, why: 'Ben (−1.4) and Dana (−2.0) deviations, weighted by similarity, pull her 3.75 mean down.' },
+  { q: 'Which is easier to pre-compute every night?', opts: ['User–user similarities', 'Item–item similarities', 'Both equally', 'Neither'], a: 1, why: 'Item similarities change slowly; user tastes change daily.' },
+  { q: 'Five errors: 0.5, 0.5, 0.5, 0.5, 3. Which grows more because of the big error?', opts: ['MAE', 'RMSE', 'both equally', 'neither'], a: 1, why: 'RMSE squares the errors, so one big mistake dominates.' },
+  { q: 'Two MovieLens users share a median of 4 movies. What does this mainly cause?', opts: ['Cold start', 'Unreliable similarities (sparsity)', 'Too much diversity', 'Overfitting of TF-IDF'], a: 1, why: 'Few overlaps make similarity estimates noisy.' },
+  { q: 'Lab 3.2: which model had the highest Precision@10?', opts: ['Popularity', 'Content-based', 'User–user CF', 'Random'], a: 2, why: 'User–user 0.092, item–item 0.089, popularity 0.061, content-based 0.004.' },
+  { q: 'A brand-new movie has no ratings. Which method can still recommend it?', opts: ['Item–item CF', 'User–user CF', 'Content-based', 'None'], a: 2, why: 'CF needs interactions; content-based only needs features → hybrids (Chapter 5).' }
+]);
+
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 0); }
+</script>
+</body></html>
