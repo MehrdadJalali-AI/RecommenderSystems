@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ch5 · Hybrid, Production & Emerging RS</title>
+<style>:root{
+  --bg:#f7f5f2; --surface:#ffffff; --surface2:#f1eee9; --ink:#1f1d1a; --muted:#5f5a53; --line:#e3ded6;
+  --accent:#c9471a; --accent-soft:#fbe9e1; --blue:#1f5fa8; --blue-soft:#e6eef8; --green:#21794f; --green-soft:#e2f2ea;
+  --amber:#9a5a0f; --amber-soft:#fbf0de; --purple:#5a43a6; --purple-soft:#ece8f8; --red:#b42318; --red-soft:#fde8e6;
+  --code-bg:#1e1f24; --code-ink:#e8e6e3; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05);
+  --radius:14px; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141312; --surface:#1d1c1a; --surface2:#262421; --ink:#eeebe6; --muted:#a8a29a; --line:#35322e;
+  --accent:#f07a4a; --accent-soft:#3a2219; --blue:#7fb0ec; --blue-soft:#1a2738; --green:#6fcf9f; --green-soft:#173027;
+  --amber:#e8b062; --amber-soft:#33281a; --purple:#b3a3f0; --purple-soft:#26213a; --red:#f2877d; --red-soft:#3a1d1a;
+  --code-bg:#0f0f11; --shadow:0 1px 2px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{
+  --bg:#141312; --surface:#1d1c1a; --surface2:#262421; --ink:#eeebe6; --muted:#a8a29a; --line:#35322e;
+  --accent:#f07a4a; --accent-soft:#3a2219; --blue:#7fb0ec; --blue-soft:#1a2738; --green:#6fcf9f; --green-soft:#173027;
+  --amber:#e8b062; --amber-soft:#33281a; --purple:#b3a3f0; --purple-soft:#26213a; --red:#f2877d; --red-soft:#3a1d1a;
+  --code-bg:#0f0f11; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface2);padding:.1em .35em;border-radius:5px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+h2{font-size:1.65rem;letter-spacing:-.01em}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 20px}
+.brand{font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap}
+.chapnav{display:flex;gap:6px;overflow-x:auto;flex:1}
+.chapnav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.9rem;white-space:nowrap;border:1px solid transparent}
+.chapnav a.on{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);font-weight:600}
+.iconbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.progress{height:3px;background:var(--accent);width:0;transition:width .1s}
+.hero{max-width:1240px;margin:0 auto;padding:48px 20px 24px}
+.hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+.hero h1{font-size:clamp(1.9rem,4vw,2.8rem);letter-spacing:-.02em;margin:.2em 0 .35em}
+.hero p.lead{font-size:1.12rem;color:var(--muted);max-width:760px}
+.objectives{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.93rem}
+.objectives b{display:block;color:var(--accent);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;padding:0 20px 80px}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:.9rem}
+.toc h4{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.toc a{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+.toc a.active{color:var(--ink);background:var(--surface);border-left-color:var(--accent)}
+.toc a .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.toc a.done .dot{background:var(--green);border-color:var(--green)}
+section.chap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:24px;box-shadow:var(--shadow)}
+section.chap > .sec-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.secnum{color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.donebtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.donebtn.on{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h4{margin-bottom:.3em}
+.card p:last-child{margin-bottom:0}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout.green{border-color:var(--green);background:var(--green-soft)}
+.callout.blue{border-color:var(--blue);background:var(--blue-soft)}
+.callout.amber{border-color:var(--amber);background:var(--amber-soft)}
+.callout b:first-child{display:block;margin-bottom:2px}
+.analogy{display:flex;gap:12px;background:var(--purple-soft);border-radius:12px;padding:14px 16px;margin:16px 0}
+.analogy .ico{font-size:1.5rem;line-height:1}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.tag.blue{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.tag.green{background:var(--green-soft);color:var(--green);border-color:transparent}
+.tag.amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.purple{background:var(--purple-soft);color:var(--purple);border-color:transparent}
+.widget{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:18px;margin:18px 0;background:var(--bg)}
+.widget > .wtitle{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px}
+.widget > .wtitle::before{content:"▶ TRY IT";font-size:.7rem;letter-spacing:.08em;background:var(--accent);color:#fff;padding:2px 8px;border-radius:999px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:.92rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{font-family:var(--mono);font-size:.85rem;width:100%}
+label{font-size:.9rem}
+input[type=range]{accent-color:var(--accent);width:100%}
+.tablewrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface2);font-weight:600;white-space:nowrap}
+td.bad,span.bad{background:var(--red-soft);color:var(--red)}
+td.good{background:var(--green-soft);color:var(--green)}
+td.warn{background:var(--amber-soft);color:var(--amber)}
+tr.hl td{background:var(--accent-soft)}
+td[contenteditable]{outline:none;cursor:text}
+td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow:auto;font:13px/1.55 var(--mono);position:relative;margin:10px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .copy{position:absolute;top:8px;right:8px;font-size:.72rem;background:#ffffff1a;color:#ddd;border:1px solid #ffffff30;border-radius:6px;padding:2px 8px;cursor:pointer}
+.c-k{color:#f4a261}.c-s{color:#9ad59a}.c-c{color:#8b8f98;font-style:italic}.c-n{color:#82b8ff}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--muted);padding:9px 14px;cursor:pointer;font:inherit;font-size:.93rem;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tabpanel{display:none}.tabpanel.on{display:block}
+details.reveal{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+details.reveal summary{cursor:pointer;font-weight:600}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.links a{display:block;text-decoration:none;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .15s,transform .15s}
+.links a:hover{border-color:var(--accent);transform:translateY(-1px)}
+.links a b{display:block;color:var(--accent);font-size:.95rem}
+.links a span{font-size:.84rem;color:var(--muted)}
+.quiz .q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.quiz .q p{font-weight:600;margin-bottom:8px}
+.quiz .opts{display:grid;gap:6px}
+.quiz .opts button{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.93rem}
+.quiz .opts button.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.quiz .opts button.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.quiz .why{display:none;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.quiz .q.answered .why{display:block}
+.score{font-weight:700;color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0}
+.flow .step{flex:1 1 130px;background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .15s;position:relative}
+.flow .step small{display:block;color:var(--muted);font-size:.8rem}
+.flow .step.on{border-color:var(--accent);background:var(--accent-soft)}
+.flow .arrow{align-self:center;color:var(--muted)}
+.feedback{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:.92rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--green-soft);color:var(--green)}
+.feedback.no{background:var(--red-soft);color:var(--red)}
+.feedback.info{background:var(--blue-soft);color:var(--blue)}
+.meter{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter > div{height:100%;background:var(--green);transition:width .3s}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .v{font-size:1.5rem;font-weight:700}
+.kpi .l{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sorter{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.bucket{min-height:110px;border:2px dashed var(--line);border-radius:10px;padding:8px}
+.bucket h5{margin:0 0 6px;font-size:.85rem}
+.bucket.over{border-color:var(--accent);background:var(--accent-soft)}
+.chip{display:inline-block;margin:3px;padding:5px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;cursor:grab;user-select:none}
+.chip.sel{outline:2px solid var(--accent)}
+.chip.right{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.chip.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.pool{min-height:50px;padding:8px;border-radius:10px;background:var(--surface2);margin-bottom:10px}
+.small{font-size:.86rem;color:var(--muted)}
+.foot{max-width:1240px;margin:0 auto;padding:20px;color:var(--muted);font-size:.85rem;text-align:center}
+svg text{font-family:inherit}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+  section.chap{padding:18px}
+  .hero{padding:28px 16px 16px}
+  .layout{padding:0 16px 60px}
+  .topbar-inner{padding:8px 16px}
+}
+@media print{.topbar,.toc,.widget,.donebtn{display:none}.layout{display:block}}
+@media (max-width:700px){#doneCount{display:none}.brand{display:none}}
+
+.chapnav a.soon{opacity:.45;cursor:default}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.tag.purple{background:var(--purple-soft);color:var(--purple);border-color:transparent}
+table.mx td,table.mx th{text-align:center;padding:6px 8px;border:1px solid var(--line)}
+td.mxc{cursor:pointer;background:var(--surface2);color:var(--muted);min-width:70px}
+td.mxc.on{background:var(--green-soft);color:var(--green);font-weight:700}
+td.mxc:hover{outline:2px solid var(--accent)}
+.prlist .chip{cursor:pointer}
+input[type=range]{accent-color:var(--accent)}
+</style></head>
+<body data-chapter="5">
+<div class="topbar"><div class="topbar-inner"><a class="brand" href="#top">Recommender Systems</a><nav class="chapnav"><a href="Chapter1_Introduction.html">Ch 1 · Introduction</a><a href="Chapter2_ContentBased.html">Ch 2 · Content-Based</a><a href="Chapter3_MemoryBasedCF.html">Ch 3 · Memory-Based CF</a><a href="Chapter4_ModelBasedCF.html">Ch 4 · Model-Based CF</a><a href="Chapter5_HybridProduction.html" class="on">Ch 5 · Hybrid &amp; Production</a></nav><span class="small" id="doneCount"></span><button class="iconbtn" id="themeBtn">☾ Dark</button></div><div class="progress" id="progress"></div></div>
+<header class="hero" id="top">
+  <div class="kicker">Chapter 5 · Interactive study guide</div>
+  <h1>Hybrid, Production &amp; Emerging Recommender Systems</h1>
+  <p class="lead">Combine the recommenders of Chapters 1–4, turn them into a production pipeline, and deploy them responsibly. Tune a weighted hybrid, decide when to switch models for new users, re-rank a list for diversity, and see the whole course on one MovieLens split.</p>
+  <div class="objectives">
+    <div><b>You will be able to</b>Choose a hybrid strategy (weighted, switching, mixed, cascade …) for a situation</div>
+    <div><b>You will be able to</b>Describe a production pipeline: candidates, ranking, re-ranking, feedback</div>
+    <div><b>You will be able to</b>Plan cold-start fallbacks, monitoring and retraining against drift</div>
+    <div><b>You will be able to</b>Name ethical risks and EU obligations (DSA, AI Act) for recommenders</div>
+  </div>
+</header>
+<div class="layout">
+<aside class="toc"><h4>In this chapter</h4><nav id="tocList"></nav></aside>
+<main>
+
+<section class="chap" id="why" data-title="Where we are">
+  <div class="sec-head"><div><div class="secnum">Section 1</div><h2>Where we are now</h2></div></div>
+  <div class="tablewrap"><table><tr><th>Chapter</th><th>Family</th><th>P@10</th><th>Strength</th></tr>
+    <tr><td>1</td><td>popularity</td><td>0.061</td><td>works without any user data</td></tr>
+    <tr><td>2</td><td>content-based</td><td>0.004</td><td>recommends brand-new movies</td></tr>
+    <tr><td>3</td><td>memory-based CF</td><td>0.092</td><td>explainable “users like you”</td></tr>
+    <tr><td>4</td><td>model-based CF</td><td>0.093</td><td>compact and most accurate</td></tr></table></div>
+  <div class="callout"><b>Chapter 5</b><br>Combine them, run them in production, deploy them responsibly.</div>
+</section>
+
+<section class="chap" id="hybrid" data-title="Why hybrids">
+  <div class="sec-head"><div><div class="secnum">Section 2</div><h2>Why no single approach wins</h2></div></div>
+  <div class="grid3">
+    <div class="card"><span class="tag blue">content-based</span><h4>Knows new items</h4><p>Only needs genres, tags or text — but recommends “more of the same” and is weak on precision here.</p></div>
+    <div class="card"><span class="tag green">collaborative</span><h4>Most precise</h4><p>Learns from behaviour and finds surprises — but cannot show a movie nobody has rated, and is weak for users with 3 ratings.</p></div>
+    <div class="card"><span class="tag amber">popularity</span><h4>Always available</h4><p>Works on day one — but everyone gets the same 90 movies.</p></div>
+  </div>
+  <p><b>Lab 5.1 lesson:</b> hybrids rarely raise the headline precision — they fix the <b>blind spots</b>: new users, new movies, too little variety.</p>
+</section>
+
+<section class="chap" id="strategies" data-title="Hybrid strategies">
+  <div class="sec-head"><div><div class="secnum">Section 3</div><h2>Six hybridization strategies</h2></div></div>
+  <div class="tablewrap"><table><tr><th>Strategy</th><th>Idea</th><th>Example</th></tr>
+    <tr><td><b>Weighted</b></td><td>combine scores</td><td>0.6 · CF + 0.4 · CB</td></tr>
+    <tr><td><b>Switching</b></td><td>pick one model per situation</td><td>popularity for new users, CF later</td></tr>
+    <tr><td><b>Mixed</b></td><td>several lists in one</td><td>8 CF + 2 new movies</td></tr>
+    <tr><td><b>Feature combination</b></td><td>signals become features of one model</td><td>gradient-boosted ranker on CF score, genre, popularity, freshness</td></tr>
+    <tr><td><b>Cascade</b></td><td>one model refines another</td><td>CF retrieves 500 → filter → ranker top-10</td></tr>
+    <tr><td><b>Meta-level</b></td><td>learned output of one = input of another</td><td>MF user embeddings feed a ranking model</td></tr></table></div>
+  <div class="widget"><div class="wtitle">Which strategy fits the situation?</div><div id="sortS"></div></div>
+</section>
+
+<section class="chap" id="weighted" data-title="Weighted hybrid">
+  <div class="sec-head"><div><div class="secnum">Section 4</div><h2>Weighted hybrid: choose α</h2></div></div>
+  <pre><code>score = α · CF + (1 − α) · CB        # after rescaling each user's scores to 0 … 1</code></pre>
+  <div class="widget"><div class="wtitle">Lab 5.1 on MovieLens — move α</div>
+    <input type="range" id="wSl" min="0" max="5" step="1" value="4" style="width:100%">
+    <div class="kpis"><div class="kpi"><div class="v" id="wA">–</div><div class="l">α (weight of CF)</div></div><div class="kpi"><div class="v" id="wP">–</div><div class="l">Precision@10</div></div><div class="kpi"><div class="v" id="wC">–</div><div class="l">coverage (movies)</div></div></div>
+    <p class="small" id="wNote"></p>
+  </div>
+</section>
+
+<section class="chap" id="switching" data-title="Switching hybrid">
+  <div class="sec-head"><div><div class="secnum">Section 5</div><h2>Switching hybrid: new users</h2></div></div>
+  <p>Lab 5.1 pretends every user has just signed up and knows only their first n ratings.</p>
+  <div class="widget"><div class="wtitle">How many ratings does the user have?</div>
+    <div class="btnrow" id="swBtns"></div>
+    <div id="swBars" style="margin-top:10px"></div>
+    <p class="small" id="swNote"></p>
+  </div>
+</section>
+
+<section class="chap" id="mixed" data-title="Mixed hybrid">
+  <div class="sec-head"><div><div class="secnum">Section 6</div><h2>Mixed hybrid: new movies</h2></div></div>
+  <p><b>1,494</b> MovieLens movies have no rating in the training period — an empty column for CF, so CF and every weighted blend show <b>0</b> of them. Reserving 2 of 10 slots for new movies from content-based shows them <b>1,220</b> times across 610 lists, for P@10 0.092 → 0.079.</p>
+  <div class="widget"><div class="wtitle">Reserve slots for new movies</div>
+    <input type="range" id="mxSl" min="0" max="5" step="1" value="2" style="width:100%">
+    <div class="grid2"><ol id="mxList" style="padding-left:22px;margin:6px 0"></ol><p class="small" id="mxNote"></p></div>
+  </div>
+</section>
+
+<section class="chap" id="pipeline" data-title="Production pipeline">
+  <div class="sec-head"><div><div class="secnum">Section 7</div><h2>From prototype to a production pipeline</h2></div></div>
+  <ol><li><b>Data collection</b> — clicks, ratings, views, purchases</li><li><b>Feature store</b> — reusable user and item features</li><li><b>Candidate generation</b> — hundreds from millions, optimised for <b>recall</b></li><li><b>Ranking</b> — precise order of the candidates</li><li><b>Re-ranking</b> — diversity, business rules, fairness</li><li><b>Serving</b> — API, cache, &lt; 100 ms</li><li><b>Feedback logging</b> — closes the loop for retraining</li></ol>
+  <div class="widget"><div class="wtitle">Lab 5.2: how many candidates?</div>
+    <input type="range" id="cnSl" min="0" max="4" step="1" value="3" style="width:100%">
+    <div class="kpis"><div class="kpi"><div class="v" id="cnN">–</div><div class="l">CF candidates</div></div><div class="kpi"><div class="v" id="cnR">–</div><div class="l">recall</div></div><div class="kpi"><div class="v" id="cnW">–</div><div class="l">of 9,724 movies scored by the ranker</div></div></div>
+    <p class="small">Merging CF-200 with 50 popular and 50 content-based candidates: recall 0.485 → <b>0.516</b> with 268 candidates — and the ranker on these candidates reaches the same P@10 (0.094) as scoring all movies.</p>
+  </div>
+</section>
+
+<section class="chap" id="rerank" data-title="Re-ranking">
+  <div class="sec-head"><div><div class="secnum">Section 8</div><h2>Re-ranking for diversity (MMR)</h2></div></div>
+  <pre><code>next = argmax  λ · score(i) − (1 − λ) · max similarity(i, movies already in the list)</code></pre>
+  <div class="widget"><div class="wtitle">Re-rank a candidate list — move λ</div>
+    <label class="small">λ = <b id="mmrV">0.7</b></label><input type="range" id="mmrSl" min="0" max="1" step="0.1" value="0.7" style="width:100%">
+    <div class="grid2"><ol id="mmrList" style="padding-left:22px;margin:6px 0"></ol>
+      <div><div class="kpis"><div class="kpi"><div class="v" id="mmrD">–</div><div class="l">genre diversity</div></div><div class="kpi"><div class="v" id="mmrS">–</div><div class="l">sum of scores</div></div></div><p class="small">Lab 5.2 on MovieLens: λ = 0.9 raises diversity 0.772 → 0.811 at the same P@10 (0.094); λ = 0.5 reaches 0.894 but P@10 drops to 0.079. 79 % of recommendations come from the 100 most popular movies.</p></div></div>
+  </div>
+</section>
+
+<section class="chap" id="coldstart" data-title="Cold-start fallbacks">
+  <div class="sec-head"><div><div class="secnum">Section 9</div><h2>Cold-start fallbacks in production</h2></div></div>
+  <div class="grid3">
+    <div class="card"><h4>New users</h4><p>Onboarding (“pick 3 movies”), context (country, device, time), popular and trending lists; switch to CF after about 10 interactions.</p></div>
+    <div class="card"><h4>New items</h4><p>Content features and embeddings, reserved exploration slots, limited first exposure; join CF once interactions exist.</p></div>
+    <div class="card"><h4>Everything fails</h4><p>A safe default list so the page is never empty — and an alert for the team.</p></div>
+  </div>
+</section>
+
+<section class="chap" id="monitoring" data-title="Monitoring & drift">
+  <div class="sec-head"><div><div class="secnum">Section 10</div><h2>Monitoring and drift</h2></div></div>
+  <div class="grid2">
+    <div class="card"><h4>What to monitor</h4><ul><li>engagement: CTR, watch time, conversion</li><li>list quality: diversity, coverage, popular share</li><li>system: latency, errors, fallback rate</li><li>A/B tests for every new model</li></ul></div>
+    <div class="card"><span class="tag red">drift</span><h4>Tastes change</h4><p>On MovieLens only <b>6 of the 20</b> most-liked movies of 1996–2000 are still in the top-20 of 2015–2018. Retrain regularly and evaluate on the most recent period.</p></div>
+  </div>
+</section>
+
+<section class="chap" id="responsible" data-title="Responsible deployment">
+  <div class="sec-head"><div><div class="secnum">Section 11</div><h2>Ethics, explanations and EU rules</h2></div></div>
+  <div class="grid2">
+    <div class="card"><span class="tag red">risks</span><ul><li>filter bubbles</li><li>popularity bias</li><li>manipulation of attention</li><li>unfair exposure of new or small providers</li><li>privacy of behaviour profiles</li></ul></div>
+    <div class="card"><span class="tag green">explanations</span><p>Lab 5.2: <i>Shawshank Redemption</i> — “because you liked <i>Pulp Fiction</i>” (closest liked movie in factor space). Plausible — but not necessarily the true reason inside the model.</p></div>
+  </div>
+  <div class="tablewrap"><table><tr><th>Rule</th><th>What it asks of recommenders</th></tr>
+    <tr><td>DSA Art. 27</td><td>all online platforms explain the main parameters of their recommender systems and the options users have to change them</td></tr>
+    <tr><td>DSA Art. 38</td><td>very large platforms (≥ 45 million EU users) offer at least one option not based on profiling</td></tr>
+    <tr><td>DSA Art. 34–35</td><td>assess and reduce systemic risks, including recommender design</td></tr>
+    <tr><td>AI Act Art. 50</td><td>since 2 August 2026: disclose interaction with an AI system and mark AI-generated content (e.g. LLM-based recommenders)</td></tr>
+    <tr><td>GDPR</td><td>purpose limitation, data minimisation, access and erasure</td></tr></table></div>
+  <p class="small">Overview for teaching, not legal advice; status December 2026.</p>
+</section>
+
+<section class="chap" id="emerging" data-title="Emerging trends">
+  <div class="sec-head"><div><div class="secnum">Section 12</div><h2>Emerging trends</h2></div></div>
+  <div class="grid3">
+    <div class="card"><h4>LLM-based</h4><p>“A thoughtful sci-fi movie about AI, nothing too violent” — natural-language requests and generated explanations.</p></div>
+    <div class="card"><h4>Conversational</h4><p>Refine preferences in a dialogue: “more like this, but shorter”.</p></div>
+    <div class="card"><h4>Sequential</h4><p>Predict the next item from the order of recent clicks (transformer models such as SASRec).</p></div>
+    <div class="card"><h4>Graph-based</h4><p>Users, items and attributes in one graph (GNNs, LightGCN).</p></div>
+    <div class="card"><h4>Context-aware / POI</h4><p>Location, distance, time, weather, company — the best restaurant depends on where and when you ask.</p></div>
+    <div class="card"><h4>Multi-stakeholder</h4><p>Balance users, providers and the platform — fairness of exposure.</p></div>
+  </div>
+</section>
+
+<section class="chap" id="synthesis" data-title="Course synthesis">
+  <div class="sec-head"><div><div class="secnum">Section 13</div><h2>The whole course on one split</h2></div></div>
+  <div id="synBars"></div>
+  <p class="small">Top-10 on MovieLens ml-latest-small, same time split since Lab 1.2. Hybrid pipeline = CF-200 + popular + content-based candidates → weighted ranker → MMR λ = 0.9.</p>
+</section>
+
+<section class="chap" id="lab51" data-title="Lab 5.1: hybrids">
+  <div class="sec-head"><div><div class="secnum">Lab 5.1</div><h2>Lab 5.1: Hybrid Recommenders</h2></div></div>
+  <p>Weighted score by hand, three models on one scale, choosing α, a switching rule for new users, a mixed list for new movies, and your design decision. About 45 minutes.</p>
+  <p>Notebook, results sheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter5/labs/lab5.1_hybrid_recommenders" target="_blank" rel="noopener">chapter5/labs/lab5.1_hybrid_recommenders</a></p>
+</section>
+
+<section class="chap" id="lab52" data-title="Lab 5.2: production pipeline">
+  <div class="sec-head"><div><div class="secnum">Lab 5.2</div><h2>Lab 5.2: From Notebook to Production Pipeline</h2></div></div>
+  <pre><code data-hl="py">cands = [set(cf_top[u, :200]) | set(pop_top[u]) | set(cb_top[u]) for u in users]   # stage 1: recall
+ranked = [c[np.argsort(-H[u, c])][:10] for u, c in ...]                              # stage 2: precision
+final = mmr(u, lam=0.9)                                                              # stage 3: diversity</code></pre>
+  <p>Notebook, results sheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter5/labs/lab5.2_production_pipeline" target="_blank" rel="noopener">chapter5/labs/lab5.2_production_pipeline</a></p>
+</section>
+
+<section class="chap" id="links" data-title="Explore further">
+  <div class="sec-head"><div><div class="secnum">Section 14</div><h2>Explore further</h2></div></div>
+  <div class="links">
+    <a href="https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/" target="_blank" rel="noopener"><b>YouTube (2016)</b><span>Deep neural networks for YouTube recommendations — candidate generation + ranking</span></a>
+    <a href="https://dl.acm.org/doi/10.1145/2843948" target="_blank" rel="noopener"><b>Netflix (2015)</b><span>The Netflix recommender system: algorithms, business value, and innovation</span></a>
+    <a href="https://eur-lex.europa.eu/eli/reg/2022/2065/oj" target="_blank" rel="noopener"><b>Digital Services Act</b><span>Regulation (EU) 2022/2065 — Articles 27 and 38 on recommender systems</span></a>
+    <a href="https://artificialintelligenceact.eu/article/50/" target="_blank" rel="noopener"><b>AI Act, Article 50</b><span>Transparency obligations for certain AI systems</span></a>
+  </div>
+</section>
+
+<section class="chap" id="quiz" data-title="Self-check quiz">
+  <div class="sec-head"><div><div class="secnum">Section 15</div><h2>Self-check quiz</h2></div></div>
+  <div id="quizBox"></div>
+</section>
+</main></div>
+
+<footer class="foot">Recommender Systems · Prof. Dr. Mehrdad Jalali · SRH University of Applied Sciences Heidelberg · Course repository: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems" target="_blank" rel="noopener">github.com/MehrdadJalali-AI/RecommenderSystems</a></footer>
+<script>// ---------- shared helpers for all chapter pages ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// theme
+(function () {
+  const saved = store.get('rs-theme', null);
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  const b = $('#themeBtn');
+  if (!b) return;
+  const label = () => {
+    const t = document.documentElement.getAttribute('data-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    b.textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+  };
+  label();
+  b.onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const nxt = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nxt);
+    store.set('rs-theme', nxt); label();
+  };
+})();
+
+// TOC, scroll spy, progress, "mark as understood"
+(function () {
+  const toc = $('#tocList'); const secs = $$('section.chap');
+  const key = 'rs-done-' + (document.body.dataset.chapter || 'x');
+  const done = new Set(store.get(key, []));
+  secs.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id; a.innerHTML = '<span class="dot"></span>' + esc(s.dataset.title || s.id);
+    if (done.has(s.id)) a.classList.add('done');
+    toc && toc.appendChild(a);
+    const head = s.querySelector('.sec-head');
+    if (head) {
+      const b = document.createElement('button'); b.className = 'donebtn';
+      const paint = () => { b.classList.toggle('on', done.has(s.id)); b.textContent = done.has(s.id) ? '✓ Understood' : 'Mark as understood'; a.classList.toggle('done', done.has(s.id)); updCount(); };
+      b.onclick = () => { done.has(s.id) ? done.delete(s.id) : done.add(s.id); store.set(key, [...done]); paint(); };
+      head.appendChild(b); setTimeout(paint);
+    }
+  });
+  function updCount() { const c = $('#doneCount'); if (c) c.textContent = done.size + ' / ' + secs.length + ' sections understood'; }
+  const links = toc ? $$('a', toc) : [];
+  const onScroll = () => {
+    const h = document.documentElement; const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    const bar = $('#progress'); if (bar) bar.style.width = (p * 100) + '%';
+    let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 140) cur = i; });
+    links.forEach((l, i) => l.classList.toggle('active', i === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+})();
+
+// tabs: <div class="tabs" data-group="x"><button data-tab="a">..</button></div> + <div class="tabpanel" data-group="x" data-tab="a">
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tabs button'); if (!b) return;
+  const g = b.parentElement.dataset.group;
+  $$('.tabs[data-group="' + g + '"] button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.tabpanel[data-group="' + g + '"]').forEach(p => p.classList.toggle('on', p.dataset.tab === b.dataset.tab));
+});
+
+// copy buttons on code
+function addCopy(root = document) {
+  $$('pre', root).forEach(p => {
+    if (p.querySelector('.copy')) return;
+    const b = document.createElement('button'); b.className = 'copy'; b.textContent = 'Copy';
+    b.onclick = () => { const t = p.querySelector('code') ? p.querySelector('code').innerText : p.innerText.replace(/Copy$/, ''); navigator.clipboard && navigator.clipboard.writeText(t); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); };
+    p.appendChild(b);
+  });
+}
+addCopy();
+
+// quiz engine: renderQuiz('#el', [{q, opts:[...], a: idx, why}])
+function renderQuiz(sel, items) {
+  const root = $(sel); if (!root) return; root.classList.add('quiz');
+  let right = 0, answered = 0;
+  const sc = document.createElement('p'); sc.className = 'score';
+  const upd = () => sc.textContent = `Score: ${right} / ${items.length}` + (answered === items.length ? (right === items.length ? ' — perfect! 🎉' : ' — review the explanations and try again.') : '');
+  items.forEach((it, qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<p>${qi + 1}. ${it.q}</p><div class="opts"></div><div class="why">💡 ${it.why}</div>`;
+    const o = d.querySelector('.opts');
+    it.opts.forEach((t, i) => {
+      const b = document.createElement('button'); b.innerHTML = t;
+      b.onclick = () => {
+        if (d.classList.contains('answered')) return;
+        d.classList.add('answered'); answered++;
+        if (i === it.a) { b.classList.add('right'); right++; } else { b.classList.add('wrong'); o.children[it.a].classList.add('right'); }
+        upd();
+      };
+      o.appendChild(b);
+    });
+    root.appendChild(d);
+  });
+  const r = document.createElement('button'); r.className = 'btn'; r.textContent = '↺ Reset quiz';
+  r.onclick = () => { root.innerHTML = ''; renderQuiz(sel, items); };
+  root.appendChild(sc); root.appendChild(r); upd();
+}
+
+// sorter engine (click a chip, then click a bucket — or drag): makeSorter('#el', cats:[{id,label}], items:[{t, c, why?}])
+function makeSorter(sel, cats, items) {
+  const root = $(sel); if (!root) return;
+  root.innerHTML = `<div class="pool small">Click an item, then click the box it belongs to (or drag it).</div><div class="sorter"></div><div class="btnrow"><button class="btn primary chk">Check answers</button><button class="btn rst">Reset</button></div><div class="feedback"></div>`;
+  const pool = $('.pool', root), sorter = $('.sorter', root), fb = $('.feedback', root);
+  let selected = null;
+  const shuffled = items.map((x, i) => ({ ...x, i })).sort(() => Math.random() - .5);
+  shuffled.forEach(it => {
+    const c = document.createElement('span'); c.className = 'chip'; c.textContent = it.t; c.draggable = true; c.dataset.c = it.c; c.dataset.i = it.i;
+    if (it.why) c.title = it.why;
+    c.onclick = e => { e.stopPropagation(); $$('.chip', root).forEach(x => x.classList.remove('sel')); selected = c; c.classList.add('sel'); };
+    c.ondragstart = ev => { selected = c; ev.dataTransfer.setData('text', it.i); };
+    pool.appendChild(c);
+  });
+  cats.forEach(cat => {
+    const b = document.createElement('div'); b.className = 'bucket'; b.dataset.id = cat.id; b.innerHTML = `<h5>${cat.label}</h5>`;
+    const drop = () => { if (selected) { b.appendChild(selected); selected.classList.remove('sel', 'right', 'wrong'); selected = null; } };
+    b.onclick = drop;
+    b.ondragover = e => { e.preventDefault(); b.classList.add('over'); };
+    b.ondragleave = () => b.classList.remove('over');
+    b.ondrop = e => { e.preventDefault(); b.classList.remove('over'); drop(); };
+    sorter.appendChild(b);
+  });
+  pool.onclick = () => { if (selected) { pool.appendChild(selected); selected.classList.remove('sel'); selected = null; } };
+  $('.chk', root).onclick = () => {
+    let ok = 0, placed = 0;
+    $$('.bucket .chip', root).forEach(c => { placed++; const good = c.parentElement.dataset.id === c.dataset.c; c.classList.toggle('right', good); c.classList.toggle('wrong', !good); if (good) ok++; });
+    fb.className = 'feedback show ' + (ok === items.length ? 'ok' : 'info');
+    fb.textContent = ok === items.length ? `All ${ok} correct — well done!` : `${ok} of ${items.length} correct (${items.length - placed} not placed yet). Red items are in the wrong box — hover them for a hint.`;
+  };
+  $('.rst', root).onclick = () => makeSorter(sel, cats, items);
+}
+
+// tiny syntax highlighter for python / sql / yaml snippets marked data-hl
+function hl(code, lang) {
+  let s = esc(code);
+  if (lang === 'py' || lang === 'sql') {
+    s = s.replace(/(#.*|--.*)$/gm, '<span class="c-c">$1</span>');
+    s = s.replace(/(&quot;.*?&quot;|'[^'\n]*')/g, '<span class="c-s">$1</span>');
+    const kw = lang === 'py' ? 'def|return|import|from|as|for|in|if|else|try|except|with|lambda|True|False|None|print' : 'SELECT|FROM|WHERE|GROUP BY|ORDER BY|JOIN|LEFT JOIN|ON|AS|WITH|SUM|COUNT|AND|OR|MATCH|RETURN|PREFIX';
+    s = s.replace(new RegExp('\\b(' + kw + ')\\b', 'g'), '<span class="c-k">$1</span>');
+  } else if (lang === 'yaml') {
+    s = s.replace(/(#.*)$/gm, '<span class="c-c">$1</span>').replace(/^(\s*-?\s*)([\w_]+):/gm, '$1<span class="c-k">$2</span>:');
+  }
+  return s;
+}
+$$('pre code[data-hl]').forEach(c => { c.innerHTML = hl(c.textContent, c.dataset.hl); });
+</script>
+<script>// ================= Chapter 5 widgets =================
+const bar = (label, v, max, color, txt) => `<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span class="small" style="width:150px">${label}</span><div class="meter" style="flex:1"><div style="width:${Math.max(1, v / max * 100)}%;${color ? 'background:' + color : ''}"></div></div><b class="small" style="width:64px;text-align:right">${txt ?? v.toFixed(3)}</b></div>`;
+
+// ---- weighted
+(function () {
+  const D = [[0.0, 0.004, 1081], [0.4, 0.025, 1212], [0.6, 0.053, 854], [0.8, 0.088, 516], [0.9, 0.092, 460], [1.0, 0.092, 418]];
+  const N = ['Only content-based: many different movies, but almost no hits.', 'Content still dominates the ranking — precision stays low.', 'CF starts to dominate: precision rises fast, coverage falls.', 'Close to CF precision with 23 % more movies shown.', 'Same precision as pure CF and 10 % more movies — the sweet spot in Lab 5.1.', 'Pure CF: precise, but the fewest different movies.'];
+  function upd() { const j = +$('#wSl').value, d = D[j]; $('#wA').textContent = d[0].toFixed(1); $('#wP').textContent = d[1].toFixed(3); $('#wC').textContent = d[2].toLocaleString('en'); $('#wNote').textContent = N[j]; }
+  $('#wSl').oninput = upd; upd();
+})();
+
+// ---- switching
+(function () {
+  const D = { 3: [0.061, 0.045, 0.067], 5: [0.061, 0.053, 0.068], 10: [0.061, 0.063, 0.072], 20: [0.061, 0.073, 0.074] };
+  let cur = 3;
+  function draw() {
+    $('#swBtns').innerHTML = Object.keys(D).map(n => `<button class="btn ${+n === cur ? 'sel' : ''}" data-n="${n}">${n} ratings</button>`).join('');
+    $$('#swBtns button').forEach(b => b.onclick = () => { cur = +b.dataset.n; draw(); });
+    const [p, c, h] = D[cur];
+    $('#swBars').innerHTML = bar('popularity', p, 0.08, 'var(--amber)') + bar('CF (SVD)', c, 0.08, 'var(--purple)') + bar('CF + popularity', h, 0.08, 'var(--green)');
+    $('#swNote').innerHTML = `Switching rule (popularity below 10 ratings, CF from 10) picks <b>${cur < 10 ? 'popularity' : 'CF'}</b> → P@10 ${(cur < 10 ? p : c).toFixed(3)}. The blend CF + popularity gives ${h.toFixed(3)} — best at every history length.`;
+  }
+  draw();
+})();
+
+// ---- mixed
+(function () {
+  const cf = ['Shawshank Redemption', 'Pulp Fiction', 'Fight Club', 'The Matrix', 'Forrest Gump', 'Se7en', 'Goodfellas', 'The Usual Suspects', 'Memento', 'Reservoir Dogs'];
+  const nw = ['🆕 Knives Out (new)', '🆕 Parasite (new)', '🆕 Joker (new)', '🆕 1917 (new)', '🆕 Ford v Ferrari (new)'];
+  function upd() {
+    const k = +$('#mxSl').value; const list = cf.slice(0, 10 - k).concat(nw.slice(0, k));
+    $('#mxList').innerHTML = list.map(t => `<li>${t.startsWith('🆕') ? '<b style="color:var(--accent)">' + t + '</b>' : t}</li>`).join('');
+    $('#mxNote').innerHTML = k === 0 ? 'Pure CF: new movies can never appear — nobody rated them yet, so they never collect ratings either.' : `${k} of 10 slots go to new movies chosen by content-based similarity. Each slot costs a little precision today, but lets new movies collect the interactions CF needs tomorrow.`;
+  }
+  $('#mxSl').oninput = upd; upd();
+})();
+
+// ---- candidates
+(function () {
+  const D = [[10, 0.086], [50, 0.255], [100, 0.365], [200, 0.485], [500, 0.639]];
+  function upd() { const d = D[+$('#cnSl').value]; $('#cnN').textContent = d[0]; $('#cnR').textContent = d[1].toFixed(3); $('#cnW').textContent = (d[0] / 9724 * 100).toFixed(1) + ' %'; }
+  $('#cnSl').oninput = upd; upd();
+})();
+
+// ---- MMR toy
+(function () {
+  const C = [['The Dark Knight', 0.95, ['Action', 'Crime']], ['Inception', 0.93, ['Action', 'Sci-Fi']], ['The Matrix', 0.92, ['Action', 'Sci-Fi']], ['Batman Begins', 0.90, ['Action', 'Crime']], ['Interstellar', 0.88, ['Sci-Fi', 'Drama']], ['Terminator 2', 0.87, ['Action', 'Sci-Fi']],
+    ['Up', 0.80, ['Animation', 'Comedy']], ['Amélie', 0.78, ['Comedy', 'Romance']], ['Spirited Away', 0.76, ['Animation', 'Fantasy']], ['The Grand Budapest Hotel', 0.74, ['Comedy', 'Drama']], ['Whiplash', 0.72, ['Drama', 'Music']], ['Pride & Prejudice', 0.70, ['Romance', 'Drama']]];
+  const jac = (a, b) => { const A = new Set(a), I = b.filter(x => A.has(x)).length; return I / new Set([...a, ...b]).size; };
+  function upd() {
+    const lam = +$('#mmrSl').value; $('#mmrV').textContent = lam.toFixed(1);
+    const pool = C.slice(), sel = [];
+    while (sel.length < 6) { let bi = 0, bv = -1e9; pool.forEach((c, i) => { const sim = sel.length ? Math.max(...sel.map(s => jac(c[2], s[2]))) : 0; const v = lam * c[1] - (1 - lam) * sim; if (v > bv) { bv = v; bi = i; } }); sel.push(pool.splice(bi, 1)[0]); }
+    $('#mmrList').innerHTML = sel.map(s => `<li>${s[0]} <span class="small">· ${s[2].join(', ')} · ${s[1].toFixed(2)}</span></li>`).join('');
+    let d = 0, n = 0; sel.forEach((a, i) => sel.slice(i + 1).forEach(b => { d += 1 - jac(a[2], b[2]); n++; }));
+    $('#mmrD').textContent = (d / n).toFixed(2); $('#mmrS').textContent = sel.reduce((s, x) => s + x[1], 0).toFixed(2);
+  }
+  $('#mmrSl').oninput = upd; upd();
+})();
+
+// ---- synthesis
+(function () {
+  const D = [['Random', 0.002, 'var(--muted)'], ['Popularity', 0.061, 'var(--ink)'], ['Content-based', 0.004, 'var(--blue)'], ['Item–item CF', 0.089, 'var(--green)'], ['User–user CF', 0.092, 'var(--green)'], ['SVD, k = 20', 0.092, 'var(--purple)'], ['SVD, k = 10', 0.093, 'var(--purple)'], ['Hybrid pipeline', 0.094, 'var(--accent)']];
+  $('#synBars').innerHTML = D.map(([n, v, c]) => bar(n, v, 0.1, c)).join('');
+})();
+
+makeSorter('#sortS', [{ id: 'w', label: '⚖️ Weighted' }, { id: 's', label: '🔀 Switching' }, { id: 'm', label: '🧩 Mixed' }, { id: 'c', label: '🔻 Cascade' }], [
+  { t: 'blend a CF score and a content score with fixed weights', c: 'w' }, { t: 'tune α on a validation split', c: 'w' },
+  { t: 'popularity for users with < 10 ratings, CF afterwards', c: 's' }, { t: 'a different model at night vs. during the day', c: 's' },
+  { t: 'reserve 2 of 10 slots for brand-new movies', c: 'm' }, { t: 'a “trending now” row next to “for you”', c: 'm' },
+  { t: 'retrieve 500 with CF, filter, then rank the top-10', c: 'c' }, { t: 'cheap model first, expensive model on the shortlist', c: 'c' }]);
+
+renderQuiz('#quizBox', [
+  { q: 'Why do production systems use hybrids?', opts: ['They always have the highest precision', 'They cover blind spots of single models (new users, new items, variety)', 'They need no data', 'Regulation requires them'], a: 1, why: 'Lab 5.1: hybrids barely change P@10 but fix cold start and coverage.' },
+  { q: 'CF = 0.65, CB = 0.72, weights 0.6 / 0.4. The weighted score is …', opts: ['0.685', '0.678', '0.700', '0.650'], a: 1, why: '0.6·0.65 + 0.4·0.72 = 0.39 + 0.288 = 0.678.' },
+  { q: 'Before combining scores of different models you should …', opts: ['sort them alphabetically', 'rescale them to a common range', 'square them', 'remove popular items'], a: 1, why: 'Counts, cosines and SVD values live on different scales.' },
+  { q: 'A user has 3 ratings. In Lab 5.1, which model was best?', opts: ['CF alone (0.045)', 'popularity (0.061)', 'CF + popularity (0.067)', 'content-based (0.006)'], a: 2, why: 'The blend wins at every history length; CF alone needs about 10 ratings.' },
+  { q: 'Which stage of a pipeline is optimised for recall?', opts: ['candidate generation', 'ranking', 'serving', 'logging'], a: 0, why: '“What might be relevant?” first; precise order later.' },
+  { q: 'In MMR re-ranking, a smaller λ means …', opts: ['more weight on the score', 'more diversity', 'faster serving', 'fewer candidates'], a: 1, why: '(1 − λ) weights the penalty for similarity to items already in the list.' },
+  { q: 'Only 6 of the top-20 movies are the same in 1996–2000 and 2015–2018. This shows …', opts: ['cold start', 'drift', 'overfitting', 'sparsity'], a: 1, why: 'User behaviour changes over time → monitor and retrain.' },
+  { q: 'Under DSA Art. 38, very large online platforms must …', opts: ['publish their source code', 'offer at least one recommender option not based on profiling', 'stop using CF', 'ask for consent for every recommendation'], a: 1, why: 'Article 38 DSA; Article 27 requires explaining the main parameters.' },
+  { q: 'Which emerging approach predicts the next item from the order of recent clicks?', opts: ['content-based', 'sequential / session-based', 'popularity', 'NMF'], a: 1, why: 'E.g. transformer models such as SASRec.' }
+]);
+
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 0); }
+</script>
+</body></html>
