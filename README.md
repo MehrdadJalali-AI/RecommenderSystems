@@ -11,6 +11,7 @@ Open these in your browser. Each page explains the chapter's concepts with examp
 | 1 | Introduction to Recommender Systems | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter1_Introduction.html) |
 | 2 | Content-Based Recommendation | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter2_ContentBased.html) |
 | 3 | Memory-Based Collaborative Filtering | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter3_MemoryBasedCF.html) |
+| 4 | Model-Based Collaborative Filtering | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter4_ModelBasedCF.html) |
 | 4 | Model-Based Collaborative Filtering | *coming soon* |
 | 5 | Hybrid, Production & Emerging Recommender Systems | *coming soon* |
 
@@ -27,6 +28,7 @@ Hands-on labs with notebooks and worksheets.
 | 1 | Introduction — Labs 1.1–1.2 | [chapter1/](chapter1/) |
 | 2 | Content-Based Recommendation — Labs 2.1–2.2 | [chapter2/](chapter2/) |
 | 3 | Memory-Based Collaborative Filtering — Labs 3.1–3.2 | [chapter3/](chapter3/) |
+| 4 | Model-Based Collaborative Filtering — Labs 4.1–4.2 | [chapter4/](chapter4/) |
 
 ## Dataset
 
@@ -49,8 +51,9 @@ Every notebook also runs on **Google Colab** (it downloads the data from this re
 chapter1/          Chapter 1 labs
 chapter2/          Chapter 2 labs
 chapter3/          Chapter 3 labs
+chapter4/          Chapter 4 labs
 interactive/       interactive study guides (GitHub Pages)
 Datasets/          MovieLens ml-latest-small
-chapter_04_… 05_…  previous notebooks — will be moved into chapter4/ and chapter5/ step by step
-archive/           older notebooks (incl. the previous chapter_02 and chapter_03 folders), kept for reference
+chapter_05_…       previous notebooks — will be moved into chapter5/
+archive/           older notebooks (incl. the previous chapter_02, chapter_03 and chapter_04 folders), kept for reference
 ```
