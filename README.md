@@ -13,7 +13,6 @@ Open these in your browser. Each page explains the chapter's concepts with examp
 | 3 | Memory-Based Collaborative Filtering | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter3_MemoryBasedCF.html) |
 | 4 | Model-Based Collaborative Filtering | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter4_ModelBasedCF.html) |
 | 5 | Hybrid, Production & Emerging Recommender Systems | [Open page](https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/Chapter5_HybridProduction.html) |
-| 4 | Model-Based Collaborative Filtering | *coming soon* |
 
 All chapters: <https://mehrdadjalali-ai.github.io/RecommenderSystems/interactive/>
 
