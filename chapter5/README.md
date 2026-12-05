@@ -32,6 +32,9 @@ Interactive study guide: [Chapter 5 page](https://mehrdadjalali-ai.github.io/Rec
 Design a **hybrid recommender for a real platform** of your choice (music, news, e-commerce, jobs, POI …) as a production pipeline: data, hybrid strategy, candidates → ranking → re-ranking, cold start, monitoring and one responsible-AI risk. Include one pipeline diagram and one prototype step (e.g. Lab 5.1/5.2 adapted).
 Submit as a **GitHub link** and a **300–500-word reflection**: *which DSA obligation would apply to your platform — and how would your design meet it?*
 
+## Next: the exam project
+Design, build and evaluate your own recommender on your own dataset: [`../project/`](../project/).
+
 ## Requirements
 Python ≥ 3.10 with pandas, numpy, scikit-learn and jupyter: `pip install -r requirements.txt` (from the repository root).
 

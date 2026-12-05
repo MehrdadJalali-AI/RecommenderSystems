@@ -30,6 +30,11 @@ Hands-on labs with notebooks and worksheets.
 | 4 | Model-Based Collaborative Filtering — Labs 4.1–4.2 | [chapter4/](chapter4/) |
 | 5 | Hybrid, Production & Emerging RS — Labs 5.1–5.2 | [chapter5/](chapter5/) |
 
+## Exam project
+
+Groups of 3–5 build, evaluate and explain a recommender on **their own dataset** — 15-minute presentation (80 %) and report (20 %).
+Brief, grading rubric, dataset ideas, templates and a starter notebook: [`project/`](project/) · [PDF brief](project/RS_Exam_Project.pdf)
+
 ## Dataset
 
 Most labs use **MovieLens ml-latest-small** (610 users · 9,724 movies · 100,836 ratings) in [`Datasets/ml-latest-small/`](Datasets/ml-latest-small/).
@@ -53,6 +58,7 @@ chapter2/          Chapter 2 labs
 chapter3/          Chapter 3 labs
 chapter4/          Chapter 4 labs
 chapter5/          Chapter 5 labs
+project/           exam project: brief, rubric, templates, starter notebook
 interactive/       interactive study guides (GitHub Pages)
 Datasets/          MovieLens ml-latest-small
 archive/           older notebooks (incl. the previous chapter_02 … chapter_05 folders), kept for reference
