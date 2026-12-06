@@ -24,6 +24,8 @@ Every group uses **its own** dataset. MovieLens is **not** accepted (it is the c
 | Music | [Last.fm HetRec 2011](https://grouplens.org/datasets/hetrec-2011/) | artist play counts, tagging times | user-assigned tags | play counts have no time — use the timestamped tag assignments as interactions |
 | Games, books, streaming … | [UCSD recommender datasets](https://cseweb.ucsd.edu/~jmcauley/datasets.html) | Steam, Goodreads, Twitch and more | depends on the dataset | many are large — take a subset |
 
+**Scientific data is welcome too** (see Chapter 1, *Recommenders in science*): materials, drug–target or gene–disease data can be a recommendation problem. Many such datasets have **no time order** — check the list above and ask the lecturer before you commit to one.
+
 Other places to search: [Kaggle datasets](https://www.kaggle.com/datasets?search=recommendation), [Hugging Face datasets](https://huggingface.co/datasets?search=recommendation), [Zenodo](https://zenodo.org/), [UCI](https://archive.ics.uci.edu/). Always cite the **original** source and licence.
 
 ## Turning your data into the starter format

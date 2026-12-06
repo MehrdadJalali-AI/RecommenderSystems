@@ -436,9 +436,43 @@ precision, recall = hits / 10, hits / len(relevant[user])</code></pre>
   <p>Notebook, results sheet and instructions: <a href="https://github.com/MehrdadJalali-AI/RecommenderSystems/tree/main/chapter1/labs/lab1.2_first_recommender" target="_blank" rel="noopener">chapter1/labs/lab1.2_first_recommender</a></p>
 </section>
 
+<!-- science -->
+<section class="chap" id="science" data-title="Recommenders in science">
+  <div class="sec-head"><div><div class="secnum">Section 15</div><h2>Recommenders in science</h2></div></div>
+  <p>Recommender systems are not only for Spotify, Netflix and Amazon. Science has the same problem: <b>too many candidates and too few experiments</b>. Which material, which drug, which gene should we test first? The user–item matrix stays the same — only its rows and columns change, and the “user” is often <b>not a person</b>.</p>
+  <div class="tablewrap"><table><tr><th>Field</th><th>“User” (who asks)</th><th>“Item” (what is recommended)</th><th>Known cell of the matrix</th></tr>
+    <tr><td>Movies (this course)</td><td>a viewer</td><td>a movie</td><td>a rating or a click</td></tr>
+    <tr><td>Materials science</td><td>a target application (e.g. CO₂ capture)</td><td>a material (MOF, crystal, alloy)</td><td>a computed or measured property</td></tr>
+    <tr><td>Drug discovery</td><td>a drug</td><td>a protein target</td><td>an experimentally verified binding</td></tr>
+    <tr><td>Genetics &amp; bioinformatics</td><td>a disease</td><td>a gene (or RNA)</td><td>a known gene–disease association</td></tr>
+    <tr><td>Chemistry</td><td>a reaction</td><td>catalyst, solvent, temperature</td><td>conditions recorded in the literature</td></tr>
+    <tr><td>Research itself</td><td>a submitted paper</td><td>a reviewer</td><td>the reviewer’s past papers</td></tr></table></div>
+  <div class="widget"><div class="wtitle">Who is the “user” and what is the “item”?</div><div id="sortSci"></div></div>
+  <div class="grid2">
+    <div class="card"><span class="tag amber">case study · our work</span><h4>QMOF-Rec: recommending materials</h4><p>A scientist types a goal such as <i>“MOF for CO₂ capture”</i>. QMOF-Rec finds candidates among <b>20,372</b> QMOF material records, scores them on several objectives (band gap, density, stability — <b>missing values are masked, never set to 0</b>), re-ranks the shortlist for diversity (MMR, Pareto crowding, Lotus Effect Algorithm) and explains it with a literature-grounded chat. The same pipeline you will build in Chapter 5.</p>
+      <p class="small">Jalali, Banerjee &amp; Koeppe (2026), <i>Computational Materials Today</i>, 100068 · <a href="https://github.com/MehrdadJalali-AI/qmof-rec" target="_blank" rel="noopener">code on GitHub</a> · <a href="https://qmofrecsystem.netlify.app/" target="_blank" rel="noopener">web demo</a></p></div>
+    <div class="card"><span class="tag green">what changes</span><h4>When the items are molecules</h4><ul>
+      <li>feedback is <b>rare and expensive</b>: experiments, not clicks</li>
+      <li>a bad pick costs <b>weeks of lab work</b>, not a skipped song</li>
+      <li>a missing cell means <b>not measured yet</b> — unknown ≠ bad</li>
+      <li><b>several objectives</b> at once: property, stability, cost, safety</li>
+      <li>explanations are <b>essential</b>: scientists must trust and check them</li>
+      <li>the loop: recommend → test → add results → retrain (active learning, self-driving labs)</li></ul></div>
+  </div>
+  <h3>Published examples</h3>
+  <div class="links">
+    <a href="https://doi.org/10.1103/PhysRevMaterials.2.013805" target="_blank" rel="noopener"><b>Materials · Seko et al. 2018</b><span>Matrix- and tensor-based recommenders for discovering unknown inorganic compounds</span></a>
+    <a href="https://doi.org/10.1371/journal.pcbi.1004760" target="_blank" rel="noopener"><b>Drug discovery · Liu et al. 2016</b><span>Logistic matrix factorization for drug–target interaction prediction (NRLMF)</span></a>
+    <a href="https://doi.org/10.1186/s12920-017-0313-y" target="_blank" rel="noopener"><b>Genetics · Zeng et al. 2017</b><span>Collaborative filtering for gene–disease associations: the disease is the user</span></a>
+    <a href="https://doi.org/10.1021/acscentsci.8b00357" target="_blank" rel="noopener"><b>Chemistry · Gao et al. 2018</b><span>Recommending catalysts, solvents, reagents and temperature for organic reactions</span></a>
+    <a href="https://mila.quebec/wp-content/uploads/2016/03/tpms.pdf" target="_blank" rel="noopener"><b>Research · Charlin &amp; Zemel 2013</b><span>Toronto Paper Matching System: recommending reviewers for papers</span></a>
+    <a href="https://github.com/MehrdadJalali-AI/qmof-rec" target="_blank" rel="noopener"><b>Materials · QMOF-Rec (2026)</b><span>Multi-objective MOF recommender with missing-value masks and diversity re-ranking</span></a>
+  </div>
+</section>
+
 <!-- 17 -->
 <section class="chap" id="links" data-title="Real-world links">
-  <div class="sec-head"><div><div class="secnum">Section 15</div><h2>Explore real recommenders</h2></div></div>
+  <div class="sec-head"><div><div class="secnum">Section 16</div><h2>Explore real recommenders</h2></div></div>
   <div class="links">
     <a href="https://help.netflix.com/en/node/100639" target="_blank" rel="noopener"><b>Netflix</b><span>How Netflix's recommendations system works</span></a>
     <a href="https://www.youtube.com/howyoutubeworks/recommendations/" target="_blank" rel="noopener"><b>YouTube</b><span>How YouTube recommendations work</span></a>
@@ -453,7 +487,7 @@ precision, recall = hits / 10, hits / len(relevant[user])</code></pre>
 
 <!-- 18 -->
 <section class="chap" id="quiz" data-title="Self-check quiz">
-  <div class="sec-head"><div><div class="secnum">Section 16</div><h2>Self-check quiz</h2></div></div>
+  <div class="sec-head"><div><div class="secnum">Section 17</div><h2>Self-check quiz</h2></div></div>
   <div id="quizBox"></div>
 </section>
 </main></div>
@@ -770,6 +804,12 @@ makeSorter('#sortFam', [{ id: 'p', label: 'Popularity' }, { id: 'cb', label: 'Co
 })();
 
 // ---- quiz
+makeSorter('#sortSci', [{ id: 'u', label: '🙋 “User” (who asks)' }, { id: 'i', label: '🎁 “Item” (what is recommended)' }], [
+  { t: 'a disease looking for related genes', c: 'u' }, { t: 'a gene', c: 'i' },
+  { t: 'a drug', c: 'u' }, { t: 'a protein target', c: 'i' },
+  { t: 'a goal: “MOF for CO₂ capture”', c: 'u' }, { t: 'a metal–organic framework', c: 'i' },
+  { t: 'a submitted paper', c: 'u' }, { t: 'a reviewer', c: 'i' }]);
+
 renderQuiz('#quizBox', [
   { q: 'What does a recommender system do?', opts: ['Changes the colour scheme of an app for each user', 'Predicts how much a user will like items and shows the best ones first', 'Stores user data in a database', 'Searches for an item the user typed in'], a: 1, why: 'Score → rank → select. Changing the look is personalization, but not recommendation.' },
   { q: 'Which of these is <b>implicit</b> feedback?', opts: ['A 5-star rating', 'A thumbs-down', 'Watching 95 % of a video', 'Following an artist'], a: 2, why: 'Implicit feedback is inferred from behaviour; the user never said “I like this”.' },
@@ -780,6 +820,7 @@ renderQuiz('#quizBox', [
   { q: 'Why do we hide the <b>last</b> 20 % of each user’s ratings for testing?', opts: ['Because the last ratings are the most accurate', 'So that we never use the future to predict the past', 'Because it is faster', 'To remove users with few ratings'], a: 1, why: 'A time-based split mimics reality: the model only knows the past when it recommends.' },
   { q: 'A playlist where all 10 songs are by the same artist mainly lacks…', opts: ['precision', 'recall', 'diversity', 'coverage of the user'], a: 2, why: 'Diversity measures how different the recommended items are from each other.' },
   { q: 'What is a feedback loop in a recommender?', opts: ['A user writes a review', 'The model learns from clicks on items it chose to show, so popular items get more popular', 'An A/B test', 'A bug in the code'], a: 1, why: 'Users can only react to what they see; those reactions train the next model.' },
+  { q: 'In a gene–disease recommender, which plays the role of the “user”?', opts: ['the gene', 'the disease', 'the laboratory', 'the patient’s doctor'], a: 1, why: 'The disease “asks” for related genes, exactly as a viewer asks for movies — the user is not always a person.' },
   { q: 'Under the EU Digital Services Act, very large online platforms must…', opts: ['stop using recommenders', 'offer at least one recommender option not based on profiling', 'publish their source code', 'use only popularity'], a: 1, why: 'Platforms must explain the main parameters, and very large ones must offer a non-profiling option.' }
 ]);
 
