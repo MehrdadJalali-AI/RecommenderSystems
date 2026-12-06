@@ -2,6 +2,8 @@
 
 **Tool:** Python (pandas, NumPy, scikit-learn) · groups of 3–5 · start in class, finish before the next session
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter5/labs/lab5.1_hybrid_recommenders/Lab5.1_HybridRecommenders.ipynb) · notebook: [`Lab5.1_HybridRecommenders.ipynb`](Lab5.1_HybridRecommenders.ipynb) · results sheet: [`Lab5.1_Results.pptx`](Lab5.1_Results.pptx)
+
 **Goal:** Combine popularity, content-based and collaborative filtering — weighted, switching and mixed — and test when each hybrid helps.
 
 **Scenario:** The start-up has three recommenders from Chapters 1–4. Which one should it use — or how should it combine them?

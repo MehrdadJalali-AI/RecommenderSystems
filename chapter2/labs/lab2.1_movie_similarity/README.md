@@ -2,6 +2,8 @@
 
 **Tool:** Python (pandas, scikit-learn) · groups of 3–5 · start in class, finish before the next session
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter2/labs/lab2.1_movie_similarity/Lab2.1_MovieSimilarity.ipynb) · notebook: [`Lab2.1_MovieSimilarity.ipynb`](Lab2.1_MovieSimilarity.ipynb) · results sheet: [`Lab2.1_Results.pptx`](Lab2.1_Results.pptx)
+
 **Goal:** Represent every MovieLens movie as a vector and find the movies most similar to *Toy Story* — first with genres only, then with genres + user tags.
 
 **Scenario:** A user just finished *Toy Story*. What should the “More like this” row show?

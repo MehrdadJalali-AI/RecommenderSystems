@@ -2,6 +2,8 @@
 
 **Tool:** Python (pandas, NumPy) · groups of 3–5 · start in class, finish before the next session
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter3/labs/lab3.2_item_item_cf/Lab3.2_ItemItemCF.ipynb) · notebook: [`Lab3.2_ItemItemCF.ipynb`](Lab3.2_ItemItemCF.ipynb) · results sheet: [`Lab3.2_Results.pptx`](Lab3.2_Results.pptx)
+
 **Goal:** Build item–item and user–user top-10 recommenders and compare them with random, popularity (Lab 1.2) and content-based (Lab 2.2).
 
 **Scenario:** The start-up must choose ONE recommender for its home page. Which one — and why?

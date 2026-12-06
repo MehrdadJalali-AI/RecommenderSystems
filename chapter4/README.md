@@ -14,6 +14,15 @@ Interactive study guide: [Chapter 4 page](https://mehrdadjalali-ai.github.io/Rec
 | [4.1](labs/lab4.1_matrix_factorization/) | Matrix Factorization from Scratch | Python (pandas, NumPy) | `Lab4.1_MatrixFactorization.ipynb` · `Lab4.1_Results.pptx` | notebook + results sheet PDF |
 | [4.2](labs/lab4.2_svd_nmf_topn/) | Top-N with SVD and NMF | Python (pandas, NumPy, scikit-learn) | `Lab4.2_SVD_NMF_TopN.ipynb` · `Lab4.2_Results.pptx` | notebook + results sheet PDF |
 
+## Open the notebooks
+
+| Lab | Who | Notebook | Colab | Results sheet |
+|---|---|---|---|---|
+| [Lab 4.1 · Matrix Factorization from Scratch](labs/lab4.1_matrix_factorization/) | group 3–5 | [`Lab4.1_MatrixFactorization.ipynb`](labs/lab4.1_matrix_factorization/Lab4.1_MatrixFactorization.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter4/labs/lab4.1_matrix_factorization/Lab4.1_MatrixFactorization.ipynb) | [`Lab4.1_Results.pptx`](labs/lab4.1_matrix_factorization/Lab4.1_Results.pptx) |
+| [Lab 4.2 · Top-N with SVD and NMF](labs/lab4.2_svd_nmf_topn/) | group 3–5 | [`Lab4.2_SVD_NMF_TopN.ipynb`](labs/lab4.2_svd_nmf_topn/Lab4.2_SVD_NMF_TopN.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter4/labs/lab4.2_svd_nmf_topn/Lab4.2_SVD_NMF_TopN.ipynb) | [`Lab4.2_Results.pptx`](labs/lab4.2_svd_nmf_topn/Lab4.2_Results.pptx) |
+
+In Colab: **File › Save a copy in Drive** first, otherwise your changes are lost.
+
 ## The dataset — [`../Datasets/ml-latest-small/`](../Datasets/ml-latest-small/)
 `ratings.csv` (100,836 ratings by 610 users on 9,724 movies) and `movies.csv` for the titles. As in Chapter 3, no genres or tags are needed.
 

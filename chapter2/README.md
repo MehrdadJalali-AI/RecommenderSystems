@@ -16,6 +16,15 @@ Interactive study guide: [Chapter 2 page](https://mehrdadjalali-ai.github.io/Rec
 
 Lab 2.2 reuses the TF-IDF vectors of Lab 2.1 and the time split of Lab 1.2, so the numbers can be compared directly.
 
+## Open the notebooks
+
+| Lab | Who | Notebook | Colab | Results sheet |
+|---|---|---|---|---|
+| [Lab 2.1 · Movie Similarity — Genres vs. TF-IDF](labs/lab2.1_movie_similarity/) | group 3–5 | [`Lab2.1_MovieSimilarity.ipynb`](labs/lab2.1_movie_similarity/Lab2.1_MovieSimilarity.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter2/labs/lab2.1_movie_similarity/Lab2.1_MovieSimilarity.ipynb) | [`Lab2.1_Results.pptx`](labs/lab2.1_movie_similarity/Lab2.1_Results.pptx) |
+| [Lab 2.2 · Build and Evaluate a Content-Based Recommender](labs/lab2.2_content_based_recommender/) | group 3–5 | [`Lab2.2_ContentBasedRecommender.ipynb`](labs/lab2.2_content_based_recommender/Lab2.2_ContentBasedRecommender.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter2/labs/lab2.2_content_based_recommender/Lab2.2_ContentBasedRecommender.ipynb) | [`Lab2.2_Results.pptx`](labs/lab2.2_content_based_recommender/Lab2.2_Results.pptx) |
+
+In Colab: **File › Save a copy in Drive** first, otherwise your changes are lost.
+
 ## The dataset — [`../Datasets/ml-latest-small/`](../Datasets/ml-latest-small/)
 
 | File | Rows · columns | Contents |

@@ -2,6 +2,8 @@
 
 **Tool:** Python (pandas) · groups of 3–5 · start in class, finish before the next session
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter1/labs/lab1.2_first_recommender/Lab1.2_FirstRecommender.ipynb) · notebook: [`Lab1.2_FirstRecommender.ipynb`](Lab1.2_FirstRecommender.ipynb) · results sheet: [`Lab1.2_Results.pptx`](Lab1.2_Results.pptx)
+
 **Goal:** Build a popularity recommender on MovieLens and measure whether it beats random guessing.
 
 **Scenario:** A streaming start-up has 610 users and 9,724 movies — and no recommender yet. What should the home page show?

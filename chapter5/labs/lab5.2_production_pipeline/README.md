@@ -2,6 +2,8 @@
 
 **Tool:** Python (pandas, NumPy, scikit-learn) · groups of 3–5 · start in class, finish before the next session
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter5/labs/lab5.2_production_pipeline/Lab5.2_ProductionPipeline.ipynb) · notebook: [`Lab5.2_ProductionPipeline.ipynb`](Lab5.2_ProductionPipeline.ipynb) · results sheet: [`Lab5.2_Results.pptx`](Lab5.2_Results.pptx)
+
 **Goal:** Build a cascade — candidates, ranker, diversity re-ranking, explanations — and check how fast user behaviour drifts.
 
 **Scenario:** The start-up goes live next month: every answer in milliseconds, and the EU Digital Services Act asks platforms to explain the main parameters of their recommender systems.

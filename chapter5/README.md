@@ -14,6 +14,15 @@ Interactive study guide: [Chapter 5 page](https://mehrdadjalali-ai.github.io/Rec
 | [5.1](labs/lab5.1_hybrid_recommenders/) | Hybrid Recommenders | Python (pandas, NumPy, scikit-learn) | `Lab5.1_HybridRecommenders.ipynb` · `Lab5.1_Results.pptx` | notebook + results sheet PDF |
 | [5.2](labs/lab5.2_production_pipeline/) | From Notebook to Production Pipeline | Python (pandas, NumPy, scikit-learn) | `Lab5.2_ProductionPipeline.ipynb` · `Lab5.2_Results.pptx` | notebook + results sheet PDF |
 
+## Open the notebooks
+
+| Lab | Who | Notebook | Colab | Results sheet |
+|---|---|---|---|---|
+| [Lab 5.1 · Hybrid Recommenders](labs/lab5.1_hybrid_recommenders/) | group 3–5 | [`Lab5.1_HybridRecommenders.ipynb`](labs/lab5.1_hybrid_recommenders/Lab5.1_HybridRecommenders.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter5/labs/lab5.1_hybrid_recommenders/Lab5.1_HybridRecommenders.ipynb) | [`Lab5.1_Results.pptx`](labs/lab5.1_hybrid_recommenders/Lab5.1_Results.pptx) |
+| [Lab 5.2 · From Notebook to Production Pipeline](labs/lab5.2_production_pipeline/) | group 3–5 | [`Lab5.2_ProductionPipeline.ipynb`](labs/lab5.2_production_pipeline/Lab5.2_ProductionPipeline.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter5/labs/lab5.2_production_pipeline/Lab5.2_ProductionPipeline.ipynb) | [`Lab5.2_Results.pptx`](labs/lab5.2_production_pipeline/Lab5.2_Results.pptx) |
+
+In Colab: **File › Save a copy in Drive** first, otherwise your changes are lost.
+
 ## The dataset — [`../Datasets/ml-latest-small/`](../Datasets/ml-latest-small/)
 `ratings.csv`, `movies.csv` and `tags.csv` (content-based scores use genres and tags as in Chapter 2).
 

@@ -2,6 +2,8 @@
 
 **Tool:** Python (pandas, NumPy) · groups of 3–5 · start in class, finish before the next session
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter4/labs/lab4.1_matrix_factorization/Lab4.1_MatrixFactorization.ipynb) · notebook: [`Lab4.1_MatrixFactorization.ipynb`](Lab4.1_MatrixFactorization.ipynb) · results sheet: [`Lab4.1_Results.pptx`](Lab4.1_Results.pptx)
+
 **Goal:** Learn hidden taste factors with stochastic gradient descent, predict missing ratings and beat user–user CF from Lab 3.1.
 
 **Scenario:** The predicted-stars feature from Lab 3.1 is too slow at scale. Can a compact model do it better?

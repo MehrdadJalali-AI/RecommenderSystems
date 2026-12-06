@@ -36,7 +36,7 @@ Each group also writes a short **problem statement**: which recommendation probl
 | all | **Explanations** | three recommendations explained (“because you liked …”, shared features …) |
 | 5 | **Production & responsibility** | a pipeline sketch, a cold-start and monitoring plan, one responsible-AI risk with the relevant rule (DSA, AI Act or GDPR) |
 
-Start from the [**starter notebook**](starter/Project_Starter.ipynb): it runs all of these steps on any interaction file once you fill in your column names.
+Start from the [**starter notebook**](starter/Project_Starter.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/project/starter/Project_Starter.ipynb) — it runs all of these steps on any interaction file once you fill in your column names.
 
 ## Part A — Presentation (80 %)
 

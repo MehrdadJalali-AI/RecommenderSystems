@@ -2,6 +2,8 @@
 
 **Tool:** Python (pandas, NumPy) · groups of 3–5 · start in class, finish before the next session
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter3/labs/lab3.1_user_user_cf/Lab3.1_UserUserCF.ipynb) · notebook: [`Lab3.1_UserUserCF.ipynb`](Lab3.1_UserUserCF.ipynb) · results sheet: [`Lab3.1_Results.pptx`](Lab3.1_Results.pptx)
+
 **Goal:** Predict missing ratings from similar users — by hand on a 5 × 5 example, then on MovieLens — and measure the error against simple baselines.
 
 **Scenario:** The start-up wants to show “you'll probably rate this 4.3” next to every movie.

@@ -14,6 +14,15 @@ Interactive study guide: [Chapter 3 page](https://mehrdadjalali-ai.github.io/Rec
 | [3.1](labs/lab3.1_user_user_cf/) | User–User CF — Predicting Ratings | Python (pandas, NumPy) | `Lab3.1_UserUserCF.ipynb` · `Lab3.1_Results.pptx` | notebook + results sheet PDF |
 | [3.2](labs/lab3.2_item_item_cf/) | Item–Item CF and the Big Comparison | Python (pandas, NumPy) | `Lab3.2_ItemItemCF.ipynb` · `Lab3.2_Results.pptx` | notebook + results sheet PDF |
 
+## Open the notebooks
+
+| Lab | Who | Notebook | Colab | Results sheet |
+|---|---|---|---|---|
+| [Lab 3.1 · User–User CF: Predicting Ratings](labs/lab3.1_user_user_cf/) | group 3–5 | [`Lab3.1_UserUserCF.ipynb`](labs/lab3.1_user_user_cf/Lab3.1_UserUserCF.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter3/labs/lab3.1_user_user_cf/Lab3.1_UserUserCF.ipynb) | [`Lab3.1_Results.pptx`](labs/lab3.1_user_user_cf/Lab3.1_Results.pptx) |
+| [Lab 3.2 · Item–Item CF and the Big Comparison](labs/lab3.2_item_item_cf/) | group 3–5 | [`Lab3.2_ItemItemCF.ipynb`](labs/lab3.2_item_item_cf/Lab3.2_ItemItemCF.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter3/labs/lab3.2_item_item_cf/Lab3.2_ItemItemCF.ipynb) | [`Lab3.2_Results.pptx`](labs/lab3.2_item_item_cf/Lab3.2_Results.pptx) |
+
+In Colab: **File › Save a copy in Drive** first, otherwise your changes are lost.
+
 ## The dataset — [`../Datasets/ml-latest-small/`](../Datasets/ml-latest-small/)
 `ratings.csv` (100,836 ratings by 610 users on 9,724 movies) and `movies.csv` for the titles. No genres or tags are needed — that is the point of collaborative filtering.
 

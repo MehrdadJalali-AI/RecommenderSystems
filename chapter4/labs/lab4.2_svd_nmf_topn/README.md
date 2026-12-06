@@ -2,6 +2,8 @@
 
 **Tool:** Python (pandas, NumPy, scikit-learn) · groups of 3–5 · start in class, finish before the next session
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehrdadJalali-AI/RecommenderSystems/blob/main/chapter4/labs/lab4.2_svd_nmf_topn/Lab4.2_SVD_NMF_TopN.ipynb) · notebook: [`Lab4.2_SVD_NMF_TopN.ipynb`](Lab4.2_SVD_NMF_TopN.ipynb) · results sheet: [`Lab4.2_Results.pptx`](Lab4.2_Results.pptx)
+
 **Goal:** Factorize the liked matrix with truncated SVD and NMF, recommend top-10 lists and finish the big comparison of Chapters 1–4.
 
 **Scenario:** The start-up wants CF accuracy without comparing every pair of users or movies at request time.
